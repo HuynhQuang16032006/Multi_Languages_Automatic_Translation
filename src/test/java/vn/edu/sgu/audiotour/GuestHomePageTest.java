@@ -14,6 +14,8 @@ import java.net.http.HttpResponse;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -30,17 +32,15 @@ class GuestHomePageTest {
     private int port;
 
     @Test
-    void testRootPathRedirectsToReact() throws Exception {
+    void testRootServesLegacyHomeWithQueryParameters() throws Exception {
+        URI root = URI.create("http://localhost:" + port + "/?venue=4&lang=en");
         HttpResponse<String> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/")).build(),
-                HttpResponse.BodyHandlers.ofString());
+                HttpRequest.newBuilder(root).build(), HttpResponse.BodyHandlers.ofString());
 
-        assertEquals(302, response.statusCode());
-        URI location = URI.create(response.headers().firstValue("location").orElseThrow());
-        assertEquals("http", location.getScheme());
-        assertEquals("localhost", location.getHost());
-        assertEquals(port, location.getPort());
-        assertEquals("/next/explore", location.getPath());
+        assertEquals(200, response.statusCode());
+        assertFalse(response.headers().firstValue("location").isPresent());
+        assertTrue(response.headers().firstValue("content-type").orElse("").startsWith("text/html"));
+        assertTrue(response.body().contains("id=\"poiList\""));
     }
 
     @Test
