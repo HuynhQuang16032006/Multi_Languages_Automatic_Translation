@@ -124,6 +124,29 @@ public class LocationService {
         locationRepository.deleteById(id);
     }
 
+    public double calculateTourDistanceMeters(List<Location> locations) {
+        double distance = 0;
+        for (int i = 0; i < locations.size(); i++) {
+            Location location = locations.get(i);
+            if (location == null || location.getLatitude() == null || location.getLongitude() == null
+                    || !Double.isFinite(location.getLatitude()) || !Double.isFinite(location.getLongitude())
+                    || Math.abs(location.getLatitude()) > 90 || Math.abs(location.getLongitude()) > 180) {
+                throw new IllegalArgumentException("Tour locations must have valid GPS coordinates");
+            }
+            if (i > 0) {
+                Location previous = locations.get(i - 1);
+                double lat1 = Math.toRadians(previous.getLatitude());
+                double lat2 = Math.toRadians(location.getLatitude());
+                double deltaLat = lat2 - lat1;
+                double deltaLon = Math.toRadians(location.getLongitude() - previous.getLongitude());
+                double a = Math.pow(Math.sin(deltaLat / 2), 2)
+                        + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(deltaLon / 2), 2);
+                distance += 2 * 6_371_000 * Math.asin(Math.sqrt(Math.min(1, a)));
+            }
+        }
+        return distance;
+    }
+
     // Lấy tất cả các địa điểm gốc (root locations - không có parent)
     public List<Location> getRootLocations() {
         return locationRepository.findByParentLocationIsNull().stream().filter(Location::isVisible).map(this::publicLocation).toList();
