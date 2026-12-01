@@ -1,0 +1,72 @@
+
+added 50 packages in 4s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> audio-tour-frontend@0.1.0 test
+> node --test src/*.test.js
+
+✔ login sends credentials to the real login endpoint and returns the token (30.3976ms)
+✔ admin requests include the bearer token and surface expired sessions (0.647ms)
+✔ admin writes send JSON and preserve server validation messages (1.0674ms)
+✔ wrong current password keeps validation error distinct from expired session (0.5835ms)
+✔ chart dates include the complete last day and reject reversed ranges (1.83ms)
+✔ chart rows use server totals rather than recent logs (9.9399ms)
+✔ dates are sorted chronologically before formatting across months and years (0.9502ms)
+✔ empty and malformed chart data are handled explicitly (0.3183ms)
+✔ same-day ranges are accepted (0.1692ms)
+✔ converts Vietnamese dates to API dates and rejects invalid calendar dates (1.2613ms)
+✔ rejects impossible and incorrectly formatted dates (0.2293ms)
+✔ language onboarding excludes existing languages and reports missing audio (1.9441ms)
+✔ reads actual POIs without transforming their IDs or coordinates (35.7921ms)
+✔ does not substitute sample places when the server fails (0.6298ms)
+✔ rejects unexpected API shapes instead of rendering false empty results (0.3617ms)
+✔ restores valid POIs and their save time after an API failure (1.3259ms)
+✔ ignores corrupt or invalid cache without creating fake places (0.3114ms)
+✔ reads real place, children and Vietnamese narration from their public endpoints (31.3763ms)
+✔ rejects invalid ID without making a request and identifies missing place (0.8276ms)
+✔ keeps place detail usable when narration is missing (0.5837ms)
+✔ fetches narration in the selected language (0.8529ms)
+✔ reads available language codes and labels without inventing language choices (0.9353ms)
+✔ resolves URL and saved language safely against supported languages (0.4505ms)
+✔ prioritizes overlapping zones deterministically and never repeats on GPS fixes (1.2634ms)
+✔ hysteresis and cooldown require exit then delayed re-entry (0.3029ms)
+✔ stale or inaccurate fixes cannot trigger geofence (0.172ms)
+✔ rejects negative accuracy and preserves cooldown starting at timestamp zero (0.2035ms)
+✔ shows supplied image URLs including Unsplash and falls back when missing (0.7109ms)
+✔ QR route state retains its source while ordinary navigation stays manual (0.9916ms)
+✔ records one session only after playback starts; navigation and GPS do not start another (0.9433ms)
+✔ language change ends old session once before starting new one (0.2336ms)
+✔ sends same heartbeat contract without geographic coordinates (22.8086ms)
+✔ QR playback sends QR_CODE in JOIN, PING and LEAVE payloads (0.5831ms)
+✔ reports unsuccessful heartbeat responses (0.6979ms)
+✔ session can keep one listening interval through navigation without duplicate JOIN (0.1826ms)
+✔ playback timeupdate is capped so seeking cannot inflate listened seconds (0.1453ms)
+✔ a short seek does not count as listening time (0.1704ms)
+✔ native seeks in either direction do not count as listening (0.2151ms)
+✔ ending on error or page hide sends only one leave (0.1555ms)
+✔ explains each GPS failure and how to recover (0.6823ms)
+✔ uses a recent GPS fix but rejects stale or invalid fixes (0.1746ms)
+✔ requests GPS only when called and reports denied, timeout, unavailable, unsupported and insecure states (1.2964ms)
+✔ returns geolocation timestamp and accuracy for user-visible quality warnings (0.8239ms)
+✔ map skips invalid coordinates without dropping POIs from Explore (1.3527ms)
+✔ marker and list select the same actual POI by ID, invalid selection is ignored (0.1948ms)
+✔ sorts by Haversine distance and returns at most five actual POIs (1.0348ms)
+✔ keeps fewer than three valid POIs without padding, excludes invalid coordinates (0.1485ms)
+✔ computes finite distance for antipodal coordinates (0.1276ms)
+✔ accepts plain QR codes and supported same-origin player links (1.0815ms)
+✔ rejects foreign and malformed links instead of navigating to them (0.173ms)
+✔ invalidates pending camera operations when stopped or restarted (0.6271ms)
+✔ shares concurrent lookups but retries after completion, including 404 (0.7026ms)
+✔ matches Vietnamese names with or without diacritics (1.0865ms)
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.8296
+Exit code: 0

@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+
+actor "Du khách" as Visitor
+actor "Quản trị viên" as Admin
+
+rectangle "Hệ thống Audio Tour" {
+  usecase "Tra cứu và nghe" as UC1
+  usecase "Tải ngoại tuyến" as UC2
+  usecase "Quản trị địa điểm" as UC3
+  usecase "Biên tập và tạo audio" as UC4
+  usecase "Bổ sung ngôn ngữ" as UC5
+  usecase "Xem thống kê" as UC6
+}
+
+Visitor -- UC1
+Visitor -- UC2
+Admin -- UC3
+Admin -- UC4
+Admin -- UC5
+Admin -- UC6
+@enduml
