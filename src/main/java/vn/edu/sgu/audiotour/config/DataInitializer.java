@@ -59,7 +59,7 @@ public class DataInitializer implements CommandLineRunner {
             tramXomChieu.setRadiusInMeters(30.0);
             tramXomChieu.setPriority(3);
             tramXomChieu.setQrCode("QR-XOM-CHIEU-01");
-            tramXomChieu.setImageUrl("https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=600");
+            tramXomChieu.setImageUrl("/images/xom-chieu-bus.jpg");
             tramXomChieu = locationRepository.save(tramXomChieu);
 
             // 2.4. Dinh Độc Lập (Địa điểm gốc có khu vực con)

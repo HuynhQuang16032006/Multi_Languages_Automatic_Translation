@@ -18,11 +18,11 @@ ON DUPLICATE KEY UPDATE name=VALUES(name);
 INSERT INTO locations (id, name, address, latitude, longitude, radius_in_meters, priority, qr_code, image_url, parent_id) VALUES
 (1, 'Trạm dừng xe buýt Khánh Hội', 'Đường Hoàng Diệu, Phường Khánh Hội, Quận 4, TP.HCM', 10.7602, 106.7031, 35.0, 2, 'QR-KHANH-HOI-01', 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=600', NULL),
 (2, 'Trạm dừng xe buýt Vĩnh Hội', 'Đường Khánh Hội, Phường Vĩnh Hội, Quận 4, TP.HCM', 10.7585, 106.7012, 30.0, 1, 'QR-VINH-HOI-01', 'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?w=600', NULL),
-(3, 'Trạm dừng xe buýt Xóm Chiếu', 'Đường Đoàn Văn Bơ, Phường Xóm Chiếu, Quận 4, TP.HCM', 10.7631, 106.7075, 30.0, 3, 'QR-XOM-CHIEU-01', 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=600', NULL),
+(3, 'Trạm dừng xe buýt Xóm Chiếu', 'Đường Đoàn Văn Bơ, Phường Xóm Chiếu, Quận 4, TP.HCM', 10.7631, 106.7075, 30.0, 3, 'QR-XOM-CHIEU-01', '/images/xom-chieu-bus.jpg', NULL),
 (4, 'Dinh Độc Lập', '135 Nam Kỳ Khởi Nghĩa, Bến Thành, Quận 1, TP.HCM', 10.7770, 106.6953, 100.0, 5, 'QR-DINH-DOC-LAP-01', 'https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=600', NULL),
 (5, 'Phòng Khánh Tiết', 'Tầng trệt, Dinh Độc Lập', 10.7771, 106.6954, 15.0, 2, 'QR-PHONG-KHANH-TIET', 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=600', 4),
 (6, 'Phòng Đại Yến', 'Tầng 1, Dinh Độc Lập', 10.7772, 106.6955, 15.0, 2, 'QR-PHONG-DAI-YEN', 'https://images.unsplash.com/photo-1541971875076-8f970d573be6?w=600', 4)
-ON DUPLICATE KEY UPDATE name=VALUES(name), address=VALUES(address), latitude=VALUES(latitude), longitude=VALUES(longitude);
+ON DUPLICATE KEY UPDATE name=VALUES(name), address=VALUES(address), latitude=VALUES(latitude), longitude=VALUES(longitude), image_url=IF(image_url = 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?w=600', VALUES(image_url), image_url);
 
 -- 3. Narrations (54 bản thuyết minh: 6 địa điểm x 9 ngôn ngữ)
 INSERT INTO narrations (id, location_id, language_id, text_content, audio_url, duration_in_seconds) VALUES

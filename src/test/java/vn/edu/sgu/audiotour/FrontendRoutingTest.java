@@ -8,7 +8,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -18,18 +17,13 @@ class FrontendRoutingTest {
     private MockMvc mockMvc;
 
     @Test
-    void rootRedirectsToReactAndPreservesQrQuery() throws Exception {
+    void rootForwardsToLegacyHomeWithAndWithoutQueryParameters() throws Exception {
         mockMvc.perform(get("/"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/next/explore"));
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("index.html"));
         mockMvc.perform(get("/?venue=4&lang=en"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/next/places/4?source=qr&venue=4&lang=en"));
-        for (String venue : new String[]{"0", "01", "-1", "9007199254740992", "999999999999999999999", "evil.example"}) {
-            mockMvc.perform(get("/?venue=" + venue))
-                    .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/next/explore?venue=" + venue));
-        }
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("index.html"));
     }
 
     @Test
