@@ -1,0 +1,8 @@
+JAR smoke on 127.0.0.1:18089, datasource audiotour_test. No credentials or tokens logged.
+PASS GET /actuator/health HTTP 200, status UP
+PASS GET /api/locations/1 HTTP 200
+PASS GET MP3 HTTP 200, content-type audio/mpeg, bytes 147456
+PASS GET ZIP HTTP 200, valid=True, entries=['content.txt', 'tram-khanh-hoi-vi.mp3']
+PASS POST /api/auth/login HTTP 200, token present=True
+PASS POST /api/locations HTTP 201, created test id=315
+PASS GET created test location HTTP 200, id=315

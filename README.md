@@ -45,7 +45,7 @@ graph TD
 - **Tiện ích:** Project Lombok (Constructor Injection với `@RequiredArgsConstructor`)
 - **Tài liệu API:** Springdoc OpenAPI 3 / Swagger UI
 - **Kiểm thử tự động:** JUnit 5, Mockito
-- **Giao diện:** React + React Router + Vite trong `frontend/`, build cùng Maven; `/` chuyển tới React `/next/explore`. HTML tĩnh + vanilla JavaScript + Leaflet được giữ tại các URL cũ.
+- **Giao diện:** React + React Router + Vite trong `frontend/`; build riêng bằng npm trước khi Maven đóng gói asset vào JAR. `/` chuyển tới React `/next/explore`. HTML tĩnh + vanilla JavaScript + Leaflet được giữ tại các URL cũ.
 - **CI/CD:** GitHub Actions tự động kiểm thử và đóng gói khi có Commit/PR
 
 ---
@@ -54,7 +54,7 @@ graph TD
 
 ### Yêu cầu môi trường
 - JDK 21 trở lên
-- MySQL 8.0 trở lên đang chạy tại `localhost:3306`
+- Node.js và npm (để build frontend React)
 - Git
 
 ### Các bước khởi chạy
@@ -70,9 +70,9 @@ graph TD
    ```sql
    CREATE DATABASE audiotour_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    ```
-   *(Cấu hình tài khoản/mật khẩu tại `src/main/resources/application.yml`, mặc định `root`/`123456`).*
+   Cấu hình database bằng biến môi trường phù hợp. Không ghi giá trị thật vào README hoặc kho mã nguồn.
 
-3. **Chạy ứng dụng:**
+3. **Chạy ứng dụng:** Để phục vụ giao diện React, build frontend trước: vào `frontend/`, chạy `npm ci` rồi `npm run build`. Maven không tự build Vite.
    - **Windows:**
      ```powershell
      .\mvnw.cmd spring-boot:run
@@ -87,12 +87,16 @@ graph TD
    .\mvnw.cmd clean test
    ```
 
-5. **Chạy bằng Docker Compose (app + MySQL):**
-   ```bash
-   cp .env.example .env      # bắt buộc điền mật khẩu DB, JWT secret và tài khoản admin
-   docker compose up --build -d
+5. **Build frontend và chạy JAR:** Tạo frontend production trước, rồi mới đóng gói backend:
+   ```powershell
+   Push-Location frontend
+   npm ci
+   npm run build
+   Pop-Location
+   .\mvnw.cmd package
+   java -jar target\audiotour-0.0.1-SNAPSHOT.jar
    ```
-   App chạy tại `http://localhost:8080`, Swagger UI tại `http://localhost:8080/swagger-ui.html`, trang chủ du khách tại `http://localhost:8080/`.
+   Cấu hình database trước khi chạy. App chạy tại `http://localhost:8080`, Swagger UI tại `http://localhost:8080/swagger-ui.html`, trang chủ du khách tại `http://localhost:8080/`.
 
 ---
 
@@ -142,7 +146,7 @@ Sau khi server chạy, truy cập tài liệu tương tác Swagger UI tại:
 
 Sau khi chạy app, mở **[http://localhost:8080/](http://localhost:8080/)**: máy chủ chuyển tới `/next/explore`, giao diện React chính thức. Quản trị tại `/next/admin`. Các trang HTML cũ trong `src/main/resources/static/` được giữ để tương thích, không phải giao diện chính.
 
-React cung cấp khám phá, tìm kiếm, bản đồ, chi tiết và lựa chọn ngôn ngữ, trình phát audio, tải ZIP, quét/nhập QR và các trang quản trị. Maven build Vite và đóng gói frontend vào JAR.
+React cung cấp khám phá, tìm kiếm, bản đồ, chi tiết và lựa chọn ngôn ngữ, trình phát audio, tải ZIP, quét/nhập QR và các trang quản trị. Build frontend bằng npm trước; Maven chỉ đóng gói asset có sẵn trong `frontend/dist` vào JAR.
 
 **Giới hạn:**
 - Tile bản đồ tải từ Internet → mất mạng thì bản đồ không có nền (danh sách POI vẫn hiện nhờ cache).
@@ -153,110 +157,90 @@ React cung cấp khám phá, tìm kiếm, bản đồ, chi tiết và lựa ch�
 
 ---
 
-## 🔄 7. Đường ống Tự động hóa CI/CD (GitHub Actions)
+## 🔄 7. Đường ống tự động hóa CI/CD (GitHub Actions)
 
-Dự án tích hợp sẵn file cấu hình CI/CD tại `.github/workflows/ci.yml`. Mỗi khi thành viên tạo Commit hoặc Pull Request:
-1. Tự động kích hoạt máy chủ ảo Ubuntu Runner và dịch vụ MySQL Container.
-2. Thiết lập môi trường Java 21.
-3. Thực thi test tự động (Unit test, Controller test & Integration test với MySQL container).
-4. Đóng gói sản phẩm thành file thực thi `.jar` và lưu vào GitHub Artifacts.
+Dự án tích hợp workflow tại `.github/workflows/ci.yml`. Workflow chạy kiểm thử và đóng gói ứng dụng thành JAR khi có commit hoặc pull request.
+
+1. GitHub Actions khởi chạy Ubuntu Runner và dịch vụ MySQL dùng riêng cho kiểm thử.
+2. Workflow thiết lập Java 21 và chạy kiểm thử.
+3. Workflow đóng gói JAR và lưu vào GitHub Artifacts.
 
 ---
 
-## 👥 8. Phân công Nhiệm vụ & Thành viên
+## 👥 8. Phân công nhiệm vụ & thành viên
+
 - **Thực hiện:** Nhóm sinh viên ngành CNTT - Trường Đại học Sài Gòn (SGU).
 - **Phạm vi đồ án:** Hoàn thiện Backend 3 lớp, thiết kế CSDL, nghiệp vụ nén ZIP Offline, OpenAPI Docs và thiết lập CI/CD.
 
-## 🐳 9. Docker & Biến môi trường
+## ⚙️ 9. Cấu hình và chạy ứng dụng
 
-### Build & chạy bằng Docker
-```bash
-docker build -t audiotour-backend .
-docker run -p 8080:8080 \
-  -e SPRING_PROFILES_ACTIVE=prod \
-  -e SPRING_DATASOURCE_URL="jdbc:mysql://host.docker.internal:3306/audiotour_db?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&serverTimezone=UTC" \
-  -e DB_USERNAME=root -e DB_PASSWORD="$DB_PASSWORD" \
-  -e JWT_SECRET="$(openssl rand -base64 48)" \
-  -e APP_ADMIN_USERNAME=admin -e APP_ADMIN_PASSWORD="$APP_ADMIN_PASSWORD" \
-  audiotour-backend
-```
-`SPRING_PROFILES_ACTIVE=prod` là bắt buộc; thiếu nó thì container chạy bằng secret dev.
+### Build và chạy JAR
 
-### Docker Compose (app + MySQL)
-```bash
-cp .env.example .env   # chỉ chạy khi chưa có .env; điền DB_ROOT_PASSWORD, DB_PASSWORD, JWT_SECRET, APP_ADMIN_*
-docker compose up --build -d
-```
-`docker-compose.yml` đã set `SPRING_PROFILES_ACTIVE=prod`, nên compose **từ chối khởi động** nếu thiếu secret/tài khoản.
+Từ thư mục gốc, build frontend riêng trước khi Maven đóng gói:
 
-Yêu cầu Docker Desktop đang chạy với Linux containers (Windows: bật WSL 2, khởi động lại nếu trình cài đặt yêu cầu). Không commit `.env` và không ghi đè file này khi đã có dữ liệu DB.
-
-Volume MySQL local hiện dùng tên riêng `audiotour-mysql-local-v5`, gắn vào `/var/lib/mysql`. Volume cũ `multi_languages_automatic_translation_audiotour-db-data` được giữ nguyên, không tự di chuyển dữ liệu. Healthcheck DB chạy `SELECT 1` có xác thực; `mysqladmin ping` không đủ vì vẫn có thể thành công khi đăng nhập bị từ chối.
-
-Compose chỉ mở backend tại `127.0.0.1:8080`; MySQL chỉ truy cập trong mạng Compose, không chiếm cổng `3306` của MySQL trên máy. Dữ liệu DB lưu trong named volume; không chạy `docker compose down -v` nếu cần giữ dữ liệu.
-
-Audio seed và audio TTS dùng chung `uploads/audio` trên host, bind mount đọc/ghi vào `/app/uploads/audio` trong service app. Thư mục phải có sẵn khi clone repo; Compose không tự tạo thư mục rỗng nếu thiếu. Không cần copy audio vào image và không liên quan volume MySQL. File TTS mới được giữ qua restart/recreate app; sao lưu thư mục này cùng database để giữ ánh xạ `narrations.audio_url`. Không ghi đè file có sẵn; TTS tạo tên file mới theo ADR 0004.
-
-Lệnh `docker run` riêng ở trên không tự có kho audio: thêm `--mount type=bind,source="$(pwd)/uploads/audio",target=/app/uploads/audio` (Bash), hoặc dùng Compose để có mount tương đối nhất quán. Bind mount cho phép container ghi vào kho host; chỉ chạy image tin cậy và không dùng chung thư mục với dữ liệu nhạy cảm.
-
-Kiểm tra trên Windows PowerShell:
 ```powershell
-.\mvnw.cmd test
-.\mvnw.cmd compile
-docker compose ps
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
+.\mvnw.cmd package
+```
+
+Cấu hình kết nối MySQL và các biến bắt buộc trong profile `prod`, rồi chạy JAR:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = 'prod'
+$env:DB_USERNAME = '<database-username>'
+$env:DB_PASSWORD = '<database-password>'
+$env:JWT_SECRET = '<secret-at-least-32-bytes>'
+$env:APP_ADMIN_USERNAME = '<admin-username>'
+$env:APP_ADMIN_PASSWORD = '<admin-password>'
+java -jar target\audiotour-0.0.1-SNAPSHOT.jar
+```
+
+Đặt biến môi trường trong tiến trình trước khi chạy JAR. Spring Boot không đọc file `.env`. Không ghi thông tin đăng nhập hoặc khóa API vào tài liệu, lệnh đã lưu hoặc kho mã nguồn.
+
+Kiểm tra health endpoint:
+
+```powershell
 curl.exe --fail --show-error --write-out "\nHTTP %{http_code}\n" http://localhost:8080/actuator/health
 ```
-Chờ app khởi động xong: health phải trả HTTP 200 và `status: UP`. Nếu chưa đạt, xem `docker compose logs app db`. Dừng bằng `docker compose down` để giữ volume.
 
-Maven chạy `npm ci` với cache riêng trong `target/npm-cache` (khai báo trong `pom.xml`), nên lỗi `EPERM` do cache npm mặc định của tài khoản Windows bị khóa không còn chặn build. Nếu vẫn gặp `EPERM`, xóa `target/npm-cache` rồi chạy lại; chạy `npm ci` thủ công thì đặt cache riêng cho phiên PowerShell:
+Health endpoint trả HTTP 200 và `status: UP` khi ứng dụng sẵn sàng.
+
+Maven không cài Node/npm hoặc build Vite; lệnh này chỉ đóng gói asset đã tạo trong `frontend/dist`. Nếu `npm ci` gặp `EPERM` trên Windows, dừng Vite dev server rồi thử lại. Để dùng cache npm riêng, chạy từ thư mục gốc trước khi cài dependency:
+
 ```powershell
 $env:npm_config_cache = Join-Path $PWD 'target/npm-cache'
 ```
-Không cần khóa ElevenLabs/DeepL để app khởi động; chưa cấu hình thì các chức năng sinh audio/dịch máy trả 503 như mô tả bên dưới.
 
-### Chạy production (bắt buộc)
-Profile `prod` (`src/main/resources/application-prod.yml`) **không có giá trị mặc định** cho DB/JWT/admin. Vì vậy:
+Không cần cấu hình khóa ElevenLabs hoặc DeepL để khởi động app. Nếu chưa cấu hình, chức năng tạo audio và dịch máy trả 503.
 
-```bash
-export SPRING_PROFILES_ACTIVE=prod
-export DB_USERNAME=... DB_PASSWORD=...
-export JWT_SECRET=...            # tối thiểu 32 byte
-export APP_ADMIN_USERNAME=... APP_ADMIN_PASSWORD=...
-java -jar target/audiotour-0.0.1-SNAPSHOT.jar
-```
+### Chạy production
 
-> ⚠️ Chạy `java -jar` **không** có `SPRING_PROFILES_ACTIVE=prod` (hoặc không có các biến trên) chỉ là **local-dev boot**: app dùng secret dev và `admin123` trong `application.yml`. Không dùng cách này để deploy.
+Profile `prod` (`src/main/resources/application-prod.yml`) không có giá trị mặc định cho DB, JWT hoặc tài khoản admin. Hãy cung cấp `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, `APP_ADMIN_USERNAME` và `APP_ADMIN_PASSWORD` trước khi chạy JAR. `JWT_SECRET` phải có ít nhất 32 byte.
 
-Profile `prod` từ chối JWT secret, mật khẩu admin và mật khẩu DB mặc định của dev; phải dùng giá trị riêng, mạnh. Kiểm tra profile thực tế trước triển khai: cấu hình dev vẫn có credential công khai. Rate limit dùng địa chỉ kết nối, bỏ qua `X-Forwarded-For`; sau reverse proxy mọi client dùng chung hạn mức. Nếu cần hạn mức theo IP gốc, cấu hình rate limit tại proxy tin cậy và chặn truy cập trực tiếp backend. Bộ đếm trong bộ nhớ không được chia sẻ giữa các instance.
+Không chạy ứng dụng production nếu chưa đặt `SPRING_PROFILES_ACTIVE=prod` và các biến bắt buộc. Cấu hình dev trong `application.yml` chứa thông tin mặc định chỉ dành cho môi trường phát triển.
 
-JWT phát hành trước thay đổi này hết hiệu lực và cần đăng nhập lại. Sau mỗi lần đổi mật khẩu, mọi JWT cũ bị thu hồi; client đăng nhập lại bằng mật khẩu mới. Mỗi yêu cầu có JWT cần đọc tài khoản admin từ DB.
+Profile `prod` từ chối secret JWT, mật khẩu admin và mật khẩu DB mặc định của dev. Rate limit dùng địa chỉ kết nối và bỏ qua `X-Forwarded-For`. Sau reverse proxy, mọi client dùng chung hạn mức. Nếu cần hạn mức theo IP gốc, cấu hình rate limit tại proxy tin cậy và chặn truy cập trực tiếp backend. Bộ đếm trong bộ nhớ không được chia sẻ giữa các instance.
+
+JWT phát hành trước thay đổi mật khẩu hết hiệu lực và cần đăng nhập lại. Mỗi yêu cầu có JWT đọc tài khoản admin từ DB.
 
 ### Biến môi trường
-| Biến | Mặc định (dev) | Ghi chú |
+
+| Biến | Yêu cầu | Ghi chú |
 | :--- | :--- | :--- |
-| `SPRING_PROFILES_ACTIVE` | (không) | `prod` = bắt buộc có đủ biến bên dưới |
-| `DB_USERNAME` / `DB_PASSWORD` | `root` / `123456` | Profile prod không có default |
-| `DB_ROOT_PASSWORD` / `DB_NAME` | `root` / `audiotour_db` | Dùng cho `docker-compose.yml` |
-| `JWT_SECRET` | secret dev | Profile prod: bắt buộc, tối thiểu 32 byte (HS256) |
-| `JWT_EXPIRATION_MS` | `86400000` | Thời hạn token (24 giờ) |
-| `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | `admin` / `admin123` | Profile prod: bắt buộc; username ≥ 3 ký tự |
-| `ELEVENLABS_API_KEY` | (trống) | Key cho TTS; trống thì `POST /api/narrations/{id}/audio` trả 503 |
-| `TTS_VOICE` | (trống) | Một voice ID dùng chung cho mọi ngôn ngữ; **bắt buộc** — voice thư viện bị free tier chặn qua API (402) |
-| `TTS_MODEL_ID` | `eleven_flash_v2_5` | Không đổi sang `eleven_multilingual_v2` (không có `vi`) |
-| `DEEPL_API_KEY` | (trống) | Key DeepL Free cho `POST /api/languages/{code}/translate`; trống thì endpoint trả 503 |
-| `DEEPL_BASE_URL` | `https://api-free.deepl.com` | Pro plan dùng `https://api.deepl.com` |
+| `SPRING_PROFILES_ACTIVE` | `prod` khi triển khai | Bật cấu hình production |
+| `DB_USERNAME` / `DB_PASSWORD` | Bắt buộc ở profile `prod` | Tài khoản MySQL |
+| `JWT_SECRET` | Bắt buộc ở profile `prod` | Tối thiểu 32 byte, dùng HS256 |
+| `JWT_EXPIRATION_MS` | Không bắt buộc | Thời hạn token tính bằng mili giây |
+| `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | Bắt buộc ở profile `prod` | Username tối thiểu 3 ký tự |
+| `ELEVENLABS_API_KEY` | Không bắt buộc để khởi động | Thiếu key, API tạo audio trả 503 |
+| `TTS_VOICE` | Cần cho TTS | Voice ID dùng chung cho các ngôn ngữ |
+| `TTS_MODEL_ID` | Không bắt buộc | Chọn model hỗ trợ tiếng Việt |
+| `DEEPL_API_KEY` | Không bắt buộc để khởi động | Thiếu key, API dịch trả 503 |
+| `DEEPL_BASE_URL` | Không bắt buộc | Địa chỉ API theo gói DeepL |
 
-Danh sách đầy đủ xem tại `.env.example`. Quy trình rollback xem tại `docs/ROLLBACK.md`.
+Quy trình rollback xem tại [`docs/ROLLBACK.md`](docs/ROLLBACK.md). Tạo bản sao lưu database và thư mục `uploads/audio` trước khi deploy.
 
-**Không muốn set biến môi trường?** Tạo `config/application.yml` (đã nằm trong `.gitignore`, Spring Boot tự đọc và override classpath) rồi điền:
-
-```yaml
-app:
-  tts:
-    api-key: "sk_..."
-    voice-id: "<voice_id>"   # một voice dùng chung cho vi/en/zh
-  mt:
-    api-key: "<DeepL key>"   # bắt buộc để thêm ngôn ngữ mới
-```
-
-Chạy `.\mvnw.cmd spring-boot:run` là đủ. Lưu ý: `.env` chỉ dùng cho `docker compose`; `spring-boot:run` không đọc `.env`.
+Để chạy local, dùng `.\mvnw.cmd spring-boot:run` sau khi cấu hình MySQL. Lệnh này không đọc file `.env`.

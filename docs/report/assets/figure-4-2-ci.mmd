@@ -1,0 +1,7 @@
+flowchart LR
+  event["Push or pull request"] --> build["CI build-and-test job"]
+  build --> tests["Frontend tests + Maven clean verify"]
+  tests --> jar["Maven JAR artifact\nReact assets at static/next"]
+  jar --> result["CI result and uploaded artifact"]
+  note["A successful CI run does not verify local runtime"]
+  result -.-> note

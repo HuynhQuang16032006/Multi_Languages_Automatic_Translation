@@ -37,7 +37,7 @@ Chủ đồ án chốt: admin bấm nút thêm ngôn ngữ, hệ thống tự d�
 | Azure Translator F0 | 2 triệu ký tự/tháng, không cần thẻ, nhưng phải tạo resource trên portal và cấu hình nặng hơn. Giữ làm phương án dự phòng nếu DeepL chặn `vi`. |
 | LLM (Gemini, GPT) để dịch | Chất lượng tốt nhưng kết quả không ổn định giữa các lần, free tier giới hạn request, và cần thêm một SDK. |
 | Dịch tay rồi seed | Không scale, mỗi ngôn ngữ là một lần sửa code, đúng cái đang muốn bỏ. |
-| LibreTranslate tự host | Miễn phí và offline nhưng thêm service Python vào Docker, chất lượng `vi` thấp hơn DeepL. |
+| LibreTranslate tự host | Miễn phí và offline nhưng cần thêm dịch vụ Python, chất lượng `vi` thấp hơn DeepL. |
 | Dịch tại thời điểm du khách nghe | Request chậm, tiêu quota ngầm, và trái quyết định ở ADR 0004 là không sinh ngầm trong lúc stream. |
 | Chỉ tạo `Language`, để audio cho sau | Du khách thấy ngôn ngữ mới nhưng bấm vào là lỗi. Đúng cái Q8 muốn tránh. |
 | Sinh audio bằng job nền (queue) | Đúng cho hệ thống thật, nhưng thêm bảng job, trạng thái, retry cho một thao tác 30 giây của admin. |

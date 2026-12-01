@@ -1,0 +1,24 @@
+Repository: HuynhQuang16032006/Multi_Languages_Automatic_Translation
+Source: gh run list --repo HuynhQuang16032006/Multi_Languages_Automatic_Translation --limit 10 --json workflowName,status,conclusion,headSha,createdAt,url,event,displayTitle
+Retrieved: 2026-12-01T10:36:55Z
+Result: GitHub Actions access succeeded. No token or credential data was requested or recorded.
+
+Latest run
+Workflow: Backend 3-Tier CI/CD Pipeline
+Status: completed
+Conclusion: success
+Commit: 02fa3999cd14570297a3462be6d7b84e65c8c252
+Created: 2026-12-01T08:42:59Z
+URL: https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/46609487345
+
+Recent runs returned by GitHub, newest first
+2026-12-01T08:42:59Z | Backend 3-Tier CI/CD Pipeline | completed | success | 02fa3999cd14570297a3462be6d7b84e65c8c252 | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/46609487345
+2026-12-01T08:41:50Z | Backend 3-Tier CI/CD Pipeline | completed | failure | 46f854f643c112992981e301ad1c8f047a3aedd4 | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/46609301911
+2026-12-01T07:04:56Z | Backend 3-Tier CI/CD Pipeline | completed | success | 974444f14541c4f619e4a183143dea7667aecbee | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/46595475277
+2026-11-29T16:36:32Z | Backend 3-Tier CI/CD Pipeline | completed | success | ce4abdf3d4c3700cb3ffeaee7b25c47b6b805d98 | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/46284973119
+2026-11-17T09:37:12Z | Backend 3-Tier CI/CD Pipeline | completed | failure | 4da4d6846acfb377865937d7ef24ca807583c57d | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44057224087
+2026-11-17T09:28:29Z | Backend 3-Tier CI/CD Pipeline | completed | failure | 3b8b48bbad2cb2718158e8e2fcf2f8e42961d9f1 | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44055899994
+2026-11-17T07:33:24Z | Backend 3-Tier CI/CD Pipeline | completed | failure | 6732bf3a8551bca77fe8e5716e89a216678068ee | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44039617241
+2026-11-17T07:24:31Z | Backend 3-Tier CI/CD Pipeline | completed | failure | b4bd456f0a030f2987d139384e8f8b55d34480bb | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44038467806
+2026-11-17T07:22:03Z | Backend 3-Tier CI/CD Pipeline | completed | failure | c2054b6b66d92dbe4a0ec63191a2d6c92e7d6ab1 | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44038141844
+2026-11-17T07:19:59Z | Backend 3-Tier CI/CD Pipeline | completed | failure | 8ec4bc7a2b7e1e49e5a69490dd2b314a273c3c8d | https://github.com/HuynhQuang16032006/Multi_Languages_Automatic_Translation/actions/runs/44037872992

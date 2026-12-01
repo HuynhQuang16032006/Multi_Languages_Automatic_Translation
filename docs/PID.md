@@ -121,7 +121,7 @@ graph TB
 * **Thư viện Web Frontend:** Vanilla HTML5, Modern CSS3, JavaScript ES6+, Leaflet.js v1.9.4, Esri Leaflet v3.0, Chart.js v4.4.1, Leaflet.heat
 * **Giọng đọc AI & Dịch thuật:** Edge-TTS Neural Voices, ElevenLabs API, DeepL Translation API
 * **Kiểm thử tự động:** JUnit 5, Mockito Framework, Spring MockMvc, AssertJ
-* **Tự động hóa CI/CD:** GitHub Actions (Ubuntu Runner + MySQL 8.0 Service Container)
+* **Tự động hóa CI/CD:** GitHub Actions (Ubuntu Runner + MySQL dùng riêng cho kiểm thử)
 * **Triển khai Frontend:** Cấu hình Vercel (`vercel.json`)
 
 ---

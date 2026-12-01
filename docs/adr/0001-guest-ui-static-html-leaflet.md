@@ -13,7 +13,7 @@ PRD xác định mục tiêu "không rào cản": du khách phải tiếp cận 
 Ba ràng buộc kỹ thuật của repo:
 
 - Backend Java 21 + Spring Boot, 3 tầng, MySQL. Không có toolchain frontend nào: không npm, không bundler, không test runner cho UI.
-- Quy trình build và deploy chỉ gói JAR (Maven → Dockerfile multi-stage → JRE slim), CI chạy trên GitHub Actions. Không có pipeline cho tài nguyên frontend.
+- Maven đóng gói ứng dụng thành JAR; GitHub Actions chạy CI. Chưa có pipeline build tài nguyên frontend.
 - Cần demo và thuyết trình trên laptop: chỉ cần chạy app rồi mở trình duyệt, không cài thêm môi trường.
 
 Từ đó đặt ra câu hỏi: xây giao diện du khách bằng công cụ nào để vừa đáp ứng yêu cầu trải nghiệm du khách, vừa không phá vỡ quy trình build hiện có.
@@ -43,7 +43,7 @@ Cụ thể:
 
 Tích cực:
 
-- Không thêm toolchain và không thêm bước build: `.\mvnw.cmd package` vẫn là lệnh duy nhất tạo ra artifact triển khai, CI/CD không phải đổi.
+- Tại thời điểm ADR được viết, `.\mvnw.cmd package` là lệnh duy nhất tạo artifact triển khai. Sau khi bổ sung React, phải build frontend riêng rồi mới đóng gói JAR.
 - Triển khai đúng một artifact (JAR) chứa cả API lẫn giao diện, không có trạng thái "đã deploy UI hay chưa".
 - Demo nhanh trên laptop: chạy app, mở `http://localhost:8080/`, không cài thêm công cụ.
 - Rủi ro bảo mật không tăng: trang chủ chỉ đọc dữ liệu công khai, mọi thao tác ghi vẫn nằm sau JWT của admin.

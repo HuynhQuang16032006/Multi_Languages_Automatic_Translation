@@ -314,4 +314,4 @@ pie title Phân Bổ Trọng Số Đánh Giá Thành Công Của Dự Án
 1. **Tỷ lệ kích hoạt thành công:** Đạt $\ge 98\%$ đối với cả 2 chế độ (Tự động khi đến vùng GPS và Thủ công khi bấm ghim bản đồ).
 2. **Độ phủ ngôn ngữ:** 100% các địa điểm trong hệ thống (6/6 POI) có đầy đủ bài thuyết minh và file âm thanh thực tế cho 4 ngôn ngữ (`vi`, `en`, `zh`, `ja`).
 3. **Độ trễ cập nhật Dashboard:** Dữ liệu lượt nghe và số máy đang nghe thời gian thực hiển thị trên Dashboard với độ trễ $\le 3$ giây.
-4. **Mức độ sẵn sàng triển khai:** Mã nguồn chuẩn hóa hoàn toàn, tích hợp cấu hình triển khai Vercel cho Frontend và Docker/Spring Boot cho Backend, đồng bộ 100% trên cả 2 nhánh Git `main` và `develop`.
+4. **Mức độ sẵn sàng triển khai:** Mã nguồn chuẩn hóa hoàn toàn, có thể đóng gói Backend bằng Spring Boot JAR và tích hợp cấu hình triển khai Frontend trên Vercel.

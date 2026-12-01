@@ -4,8 +4,8 @@
 
 | Gate | Yêu cầu | Kết quả | Bằng chứng / module | Ưu tiên | Còn lại |
 |---|---|---|---|---|---|
-| 1 | Backend startup | PASS | JAR 18081 health 200 UP; log datasource `audiotour_test` | P0 | Chưa xác minh image Compose mới |
-| 2 | Frontend production build | PASS | Maven Vite build thành công | P1 | — |
+| 1 | Backend startup | PASS | JAR 18081 health 200 UP; log datasource `audiotour_test` | P0 | Chưa xác minh nội dung artifact mới |
+| 2 | Frontend production build | PASS | Vite build thành công riêng, không phải bước Maven | P1 | — |
 | 3 | Database migrations | PARTIAL | V1–V5 thành công trên DB test, index unique có hai cột; test cạnh tranh đạt | P1 | Preflight bản sao DB ứng dụng và backup trước triển khai; chưa thử DB sạch |
 | 4 | Authentication | PASS | Browser login, sai mật khẩu 401, protected route, logout; test Maven | P0 | Không tuyên bố pentest đầy đủ |
 | 5 | Admin CRUD | PARTIAL | Browser tạo POI ID 238 và narration vi; Maven integration | P1 | Chưa kiểm tra đủ sửa/xóa UI và validation browser |

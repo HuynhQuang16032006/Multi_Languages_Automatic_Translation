@@ -40,7 +40,7 @@ Tài liệu này tập hợp các giai đoạn đã thống nhất trong hội t
 - Spring Boot phục vụ frontend cùng origin và đóng gói trong JAR. Trong giai đoạn chuyển đổi, React dùng `/next/`, HTML cũ giữ URL hiện tại.
 - Dev server proxy API và những đường dẫn HTML cũ cần tiếp tục sử dụng sang backend.
 - Bổ sung static routing/security cho React và asset; refresh route trực tiếp phải hoạt động. API ghi và thống kê quản trị vẫn bảo vệ bằng JWT ở server.
-- Maven, Docker và CI phải tạo artifact có đúng bản frontend đã kiểm thử. Không coi `vite build` riêng lẻ là hoàn thành tích hợp production.
+- Maven đóng gói JAR chứa frontend đã build riêng bằng npm; CI phải chạy frontend build trước Maven. Chạy riêng `vite build` không chứng minh asset đó đã có trong artifact.
 - Migration chỉ thêm những thay đổi schema cần thiết; không sửa migration đã áp dụng để thay đổi database đang có dữ liệu.
 - Duy trì API contract cũ khi mở rộng, trừ thay đổi đã thống nhất để thực thi ẩn/hiện và bảo vệ dữ liệu.
 
@@ -76,7 +76,7 @@ Tài liệu chi tiết: [Field Notes](../design/FIELD_NOTES.md). Bản duyệt b
 
 ## 6. Giai đoạn B: nền tảng React chạy song song HTML cũ
 
-**Trạng thái:** Hoàn thành theo quyết định của người dùng. Docker, GitHub Actions và các điều kiện chưa có bằng chứng vẫn được theo dõi trong `docs/plans/audio-tour-open-items.md`.
+**Trạng thái:** Hoàn thành theo quyết định của người dùng. GitHub Actions và các điều kiện chưa có bằng chứng vẫn được theo dõi trong `docs/plans/audio-tour-open-items.md`.
 
 ### B1. Ứng dụng và kiểm thử nền
 
@@ -91,10 +91,10 @@ Tài liệu chi tiết: [Field Notes](../design/FIELD_NOTES.md). Bản duyệt b
 - [ ] Spring Boot phục vụ route và asset React, refresh trực tiếp không bị 401/404.
 - [ ] API admin vẫn yêu cầu JWT, không mở quyền API chỉ để phục vụ SPA.
 - [ ] Maven đóng gói đúng frontend trong JAR; quy trình tránh thiếu hoặc dùng nhầm asset cũ.
-- [ ] Docker và CI build/test frontend trước bước đóng gói backend.
+- [ ] CI kiểm thử frontend trước khi đóng gói backend JAR.
 - [ ] Chạy artifact production để kiểm tra, không chỉ dev server.
 
-**Điểm kiểm B:** test đạt, frontend và JAR build được, Home/Explore gọi API thật, navigation/refresh hoạt động, URL cũ còn dùng được. Kiểm tra giao diện mobile/desktop và console/network trước khi chuyển giai đoạn. Ghi rõ gate Docker/CI nào chưa thể chạy.
+**Điểm kiểm B:** test đạt, frontend và JAR build được, Home/Explore gọi API thật, navigation/refresh hoạt động, URL cũ còn dùng được. Kiểm tra giao diện mobile/desktop và console/network trước khi chuyển giai đoạn. Ghi rõ gate CI nào chưa thể chạy.
 
 ## 7. Giai đoạn C: Tourist hoàn chỉnh
 
@@ -217,7 +217,7 @@ Thực hiện từng lát cắt có test và kiểm tra trực quan, không làm
 ### F1. Nghiệm thu production
 
 - [ ] Chạy toàn bộ backend test, compile và package.
-- [ ] Chạy frontend test và production build; kiểm tra artifact JAR và Docker.
+- [ ] Chạy frontend test và production build; kiểm tra artifact JAR.
 - [ ] Kiểm tra URL trực tiếp/refresh, navigation, API permissions và luồng end-to-end.
 - [ ] Đối chiếu chức năng của `index.html`, `player.html`, `dashboard.html`, `demo.html` với UI mới, gồm tải offline và luồng demo còn cần dùng.
 - [ ] Ghi kết quả test đã chạy, blocker và giới hạn chưa nghiệm thu, không bỏ/nới test để đạt.
@@ -237,7 +237,7 @@ Thực hiện từng lát cắt có test và kiểm tra trực quan, không làm
 - Có prototype và tài liệu design system; trạng thái quyền/lỗi, thiết kế GPS/map và ảnh vẫn cần hoàn thiện khi triển khai.
 - Giai đoạn B đang thực hiện: React có Home/Explore, search/sort và API client thật; chạy qua Spring Boot tại `/next/`.
 - Route chi tiết React hiện chỉ dẫn sang player HTML cũ theo ID, **chưa phải Place Detail hoàn chỉnh**. Nearby, Map/Player/QR React và Admin chưa triển khai.
-- Đã thêm routing/security và cấu hình đóng gói frontend vào JAR, Dockerfile, CI. Chưa chạy Docker build hoặc GitHub Actions và chưa khởi động trực tiếp JAR đóng gói.
+- Đã thêm routing/security và cấu hình đóng gói frontend vào JAR cùng CI. Chưa chạy GitHub Actions và chưa khởi động trực tiếp JAR đóng gói.
 - Kết quả gần nhất: frontend test 3/3; Vite build đạt với warning `use client` từ React Router; `mvnw.cmd package` đạt 142 backend test. JAR có HTML/CSS/JS React.
 - Backend/API đã kết nối MySQL và trả 6 POI thật. Chrome Home ở 375px/1440px không tràn ngang. Explore/navigation và console/network còn cần kiểm tra trước khi chốt B.
 - Maven local hiện copy `frontend/dist`; phải build frontend trước package, còn rủi ro thiếu/stale asset nếu bỏ bước. Cần hoàn thiện gate build production.

@@ -2,17 +2,17 @@
 
 ## 1. Executive Summary
 
-**Kết luận: FAIL trong phạm vi nghiệm thu nghiệp vụ local.** Database, CRUD, JWT, dashboard và persistence đạt các kiểm tra đã chạy; thiếu audio trong image runtime là lỗi **P1** chặn nghe và offline. Không sửa mã sản phẩm để che lỗi. Không phát hiện P0 trong phạm vi kiểm tra; không đồng nghĩa đã chứng minh hệ thống không có P0.
+**Kết luận: FAIL trong phạm vi nghiệm thu nghiệp vụ local.** Database, CRUD, JWT, dashboard và persistence đạt các kiểm tra đã chạy; bản triển khai thiếu thư mục audio runtime, lỗi **P1** chặn nghe và offline. Không sửa mã sản phẩm để che lỗi. Không phát hiện P0 trong phạm vi kiểm tra; không đồng nghĩa đã chứng minh hệ thống không có P0.
 
 ## 2. Phạm vi và môi trường
 
-Windows, Java 21, Spring Boot 4.1.1, MySQL 8.0, Docker Desktop. Backend `http://localhost:8080`, React `/next`, legacy `/`. Chỉ kiểm tra local. Không chỉnh `.env`, schema, cấu hình hay mã sản phẩm; không thao tác xóa/reset volume. Tái sử dụng 173 Maven tests và compile đã đạt từ mốc local; không chạy lại suite.
+Windows, Java 21, Spring Boot 4.1.1, MySQL 8.0. Backend `http://localhost:8080`, React `/next`, legacy `/`. Chỉ kiểm tra local. Không chỉnh `.env`, schema, cấu hình hay mã sản phẩm; không xóa/reset dữ liệu. Tái sử dụng 173 Maven tests và compile đã đạt từ mốc local; không chạy lại suite.
 
 ## 3. Ma trận chức năng
 
 | Hạng mục | Trạng thái | Bằng chứng / giới hạn |
 |---|---|---|
-| Volume, schema, Flyway, FK | Passed | Đúng volume mới; V1–V4 thành công, checksum khớp nguồn; 5 FK, 0 orphan |
+| Database storage, schema, Flyway, FK | Passed | Đúng tài nguyên lưu trữ; V1–V4 thành công, checksum khớp nguồn; 5 FK, 0 orphan |
 | Admin login | Passed | POST `/api/auth/login` 200; sai tài khoản 401 |
 | Bảo vệ admin | Passed | GET `/api/admin/locations`, `/api/analytics/dashboard` không JWT: 401 |
 | CRUD POI | Passed | POST 201, PUT 200, DELETE POI tạm 204; POI có dữ liệu liên quan 409 |
@@ -39,7 +39,7 @@ Windows, Java 21, Spring Boot 4.1.1, MySQL 8.0, Docker Desktop. Backend `http://
 | Responsive mẫu | Passed | Screenshot desktop1440 và Discovery mobile375; không thấy tràn ngang ở mẫu mobile; không đại diện mọi trang |
 | Image fallback | Passed | Ảnh Xóm Chiếu từ Unsplash bị ORB; UI hiện Không có ảnh địa điểm |
 | Loading/API error/fallback khác | Not Tested | Không ép lỗi mạng hoặc làm giả trạng thái ứng dụng; chỉ quan sát image fallback |
-| Frontend build/runtime | Passed | Tái dùng Maven frontend build ở mốc local; asset React thực sự render trong Chrome, không build lại |
+| Frontend build/runtime | Passed | Asset React được tạo riêng và thực sự render trong Chrome; không build lại frontend ở lần kiểm tra này |
 | Persistence sau restart | Passed | Snapshot fixture và Flyway trước/sau restart giống hệt; đọc API đúng dữ liệu |
 | JWT/security/runtime | Passed | Các probe JWT không hợp lệ 401; bindings đúng; health200 UP, DB healthy; xem giới hạn scan bên dưới |
 
@@ -49,7 +49,7 @@ Fixture nhận diện bằng prefix `ACCEPT-20261114235557`: POI `7`, narration 
 
 SQL read-only xác nhận POI 7 và narration 25 có văn bản cập nhật; playback 8 có location_id 7, device đúng, listen_duration_seconds 12, trigger_type QR_CODE.
 
-`GET /api/packages/stream?locationId=1&languageCode=vi`, Bearer + `Accept: */*`: HTTP 400 với thông báo file không tồn tại `/app/uploads/audio/tram-khanh-hoi-vi.mp3`. Container kiểm tra `/app/uploads/audio`: `AUDIO_DIRECTORY_MISSING`. `Accept: application/json` trả 500 `No acceptable representation`; anonymous `Accept: audio/mpeg` trả 401. Các response không nhất quán được ghi riêng với lỗi thiếu file.
+`GET /api/packages/stream?locationId=1&languageCode=vi`, Bearer + `Accept: */*`: HTTP 400 với thông báo file không tồn tại `/app/uploads/audio/tram-khanh-hoi-vi.mp3`. Kiểm tra runtime tại `/app/uploads/audio` cho kết quả `AUDIO_DIRECTORY_MISSING`. `Accept: application/json` trả 500 `No acceptable representation`; anonymous `Accept: audio/mpeg` trả 401. Các response không nhất quán được ghi riêng với lỗi thiếu file.
 
 ### API và browser
 
@@ -74,24 +74,24 @@ SQL read-only xác nhận POI 7 và narration 25 có văn bản cập nhật; pl
 
 Admin login, tạo POI, thêm/sửa narration, tra QR, ghi log và xem dashboard: đã có bằng chứng. Bước tạo/phát audio chưa thực hiện được trên triển khai hiện tại; log gửi trực tiếp API không chứng minh người dùng đã nghe. Không tuyên bố E2E trọn vẹn Passed.
 
-## 6. Database và volume
+## 6. Database và vùng lưu trữ
 
-| Volume | Vai trò | Bằng chứng |
+| Tài nguyên lưu trữ | Vai trò | Bằng chứng |
 |---|---|---|
-| `multi_languages_automatic_translation_audiotour-db-data` | Cũ, được bảo vệ | Tồn tại; CreatedAt `2026-11-14T16:45:40Z`; không container nào tham chiếu, kể cả stopped; không mount/ghi/xóa |
-| `audiotour-mysql-local-v5` | Hiện hành | CreatedAt `2026-11-14T16:47:57Z`; chỉ DB gắn RW tại `/var/lib/mysql`; trước/sau restart không đổi |
+| `multi_languages_automatic_translation_audiotour-db-data` | Cũ, được bảo vệ | Tồn tại; CreatedAt `2026-11-14T16:45:40Z`; không runtime nào tham chiếu, không ghi/xóa |
+| `audiotour-mysql-local-v5` | Hiện hành | CreatedAt `2026-11-14T16:47:57Z`; chỉ DB dùng; trạng thái không đổi trước/sau restart |
 
 Schema `audiotour_db` không trống: 8 bảng; Flyway V1–V4 thành công, checksum nguồn lần lượt `-1297627225`, `-967431311`, `-646331220`, `1349583146`. Năm FK có0 orphan, delete/update NO ACTION. Một admin dùng BCrypt; `ddl-auto: validate` và Flyway giữ nguyên.
 
-Restart có kiểm soát: trước restart dashboard0 activeUsers, processlist không có truy vấn nghiệp vụ chạy, INNODB_TRX rỗng. Chạy `docker compose stop app`, `docker compose restart db`, `docker compose up -d --no-build --wait --wait-timeout 90`. Không recreate/reset DB, không thay volume. Compose cảnh báo volume cũ không khớp tên cấu hình và ghi rõ `left untouched`; không làm theo gợi ý xóa volume.
+Restart có kiểm soát: trước restart dashboard0 activeUsers, processlist không có truy vấn nghiệp vụ chạy, INNODB_TRX rỗng. Dừng app, khởi động lại DB rồi khởi động app với thời hạn chờ 90 giây. Không reset DB hoặc thay đổi nơi lưu. Cấu hình cảnh báo tên nơi lưu cũ không khớp và ghi rõ `left untouched`; không làm theo gợi ý xóa.
 
 Sau restart, SQL của POI7/narration25/playback8 và Flyway giống snapshot trước restart; API trả tên và QR cập nhật đúng. Cleanup log chỉ bằng transaction `DELETE` có đủ điều kiện `id=8 AND location_id=7 AND device_id=<device test>`: ROW_COUNT1; không có API xóa log nên cleanup SQL chỉ giới hạn fixture đã xác minh. Xóa narration25 rồi POI7 qua API đều204. Không đổi schema/reset AUTO_INCREMENT.
 
-Cuối kiểm thử:6 locations,24 narrations,7 playback_logs,0 package_downloads,4 languages; prefix fixture còn0 POI. Dashboard trở lại7 lượt, active0. Không chuyển dữ liệu giữa volume; không chạy bất kỳ lệnh prune/down -v nào.
+Cuối kiểm thử:6 locations,24 narrations,7 playback_logs,0 package_downloads,4 languages; prefix fixture còn0 POI. Dashboard trở lại7 lượt, active0. Không chuyển dữ liệu giữa các tài nguyên; không chạy lệnh xóa/reset.
 
 ## 7. Lỗi P0 / P1 / P2
 
-- **P1 — deployment/integration:** image runtime không có `/app/uploads/audio`, stream MP3 và offline không dùng được dù metadata seed tồn tại. Dockerfile chỉ chép JAR; Compose không mount audio.
+- **P1 — deployment/integration:** Runtime thiếu `/app/uploads/audio`; stream MP3 và offline không dùng được dù metadata seed tồn tại. Cấu hình đóng gói khi đó chỉ cung cấp JAR, không cung cấp thư mục audio.
 - **P2 — error handling:** stream thiếu audio có thể trả 401/500/400 tùy Accept/auth, làm sai chẩn đoán client; response còn lộ đường dẫn nội bộ.
 - **P2 — least privilege:** backend kết nối DB bằng root. Cần user chỉ có quyền phù hợp khi được duyệt hardening, không tự thay tài khoản trong đợt nghiệm thu.
 - **P2 — tài nguyên ảnh bên ngoài:** ảnh Xóm Chiếu bị Chrome ORB; fallback hoạt động, không chặn CRUD hay trang chi tiết. Kiểm tra nguồn ảnh ổn định khi được duyệt.
@@ -99,17 +99,17 @@ Cuối kiểm thử:6 locations,24 narrations,7 playback_logs,0 package_download
 
 ## 8. Giới hạn
 
-Chưa kiểm tra GPS/camera QR trên điện thoại thật, tải dịch vụ TTS/DeepL thật, load/stress/production. Không thay đổi mật khẩu admin để tránh ảnh hưởng tài khoản hiện tại. Chưa có baseline hash lịch sử volume cũ nên không thể khẳng định nội dung byte-for-byte không đổi trước thời điểm audit.
+Chưa kiểm tra GPS/camera QR trên điện thoại thật, tải dịch vụ TTS/DeepL thật, load/stress/production. Không thay đổi mật khẩu admin để tránh ảnh hưởng tài khoản hiện tại. Chưa có baseline hash lịch sử vùng lưu trữ cũ nên không thể khẳng định nội dung byte-for-byte không đổi trước thời điểm audit.
 
 Không xác minh thành công audio range/ZIP contents, browser nghe thật, TTS/DeepL thật, QR PNG download/scan thật, mọi route admin responsive, loading/API error injection, positive search/sort, full CORS cross-origin/Vite dev server. Deployment cùng origin đã kết nối API; `vite.config.js` dùng base `/next/`, proxy `/api` tới `127.0.0.1:8080`, không chạy Vite server riêng. Không kiểm thử rate-limit đến mức khóa login để tránh gián đoạn. Truy cập tài liệu OpenAPI và một số lỗi có tính chất read-only; không fuzzing hay quét diện rộng.
 
 ## 9. Ưu tiên khắc phục
 
-1. Xin phê duyệt sửa đóng gói/lưu trữ audio: đưa asset seed thật vào runtime và thiết kế persistence audio phù hợp; không mount hoặc đổi volume MySQL.
+1. Xin phê duyệt sửa đóng gói/lưu trữ audio: đưa asset seed thật vào runtime và thiết kế persistence audio phù hợp; không thay đổi vùng lưu database MySQL.
 2. Sau sửa, chạy lại có mục tiêu stream/range/ZIP/browser playback và E2E analytics.
 3. Chuẩn hóa lỗi stream và không lộ đường dẫn nội bộ.
 4. Sau phê duyệt, giảm quyền DB, kiểm tra lỗi ảnh và cập nhật trạng thái SPEC; không gộp vào sửa audio nếu không cần.
 
 ## 10. Kết luận nghiệm thu
 
-**FAIL — chưa nghiệm thu nghiệp vụ local.** Lỗi P1 thiếu audio làm luồng cốt lõi người dùng nghe và tải offline không đạt. Database và volume được bảo vệ trong các thao tác đã chạy; core CRUD/JWT/analytics/persistence đạt kiểm tra có bằng chứng. Không đánh đồng log gửi trực tiếp với lượt nghe thật, không nâng Blocked/Not Tested thành Passed. Có thể nghiệm thu lại có mục tiêu sau khi người dùng duyệt khắc phục P1; không cần chạy lại173 test nếu không có thay đổi liên quan.
+**FAIL — chưa nghiệm thu nghiệp vụ local.** Lỗi P1 thiếu audio làm luồng cốt lõi người dùng nghe và tải offline không đạt. Database và vùng lưu trữ được bảo vệ trong các thao tác đã chạy; core CRUD/JWT/analytics/persistence đạt kiểm tra có bằng chứng. Không đánh đồng log gửi trực tiếp với lượt nghe thật, không nâng Blocked/Not Tested thành Passed. Có thể nghiệm thu lại có mục tiêu sau khi người dùng duyệt khắc phục P1; không cần chạy lại173 test nếu không có thay đổi liên quan.

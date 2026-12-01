@@ -6,9 +6,9 @@
 - P0-3 Migration: not done.
 - P0-4 Validation: done.
 - P0-5 Global exception handler: done.
-- P1-1 Dockerfile: done.
-- P1-2 docker-compose: not done.
-- P1-3 CI push image: done.
+- P1-1 JAR packaging: done.
+- P1-2 runtime configuration: not done.
+- P1-3 CI artifact delivery: done.
 - P1-4 Deploy staging: not done.
 - P1-5 Rollback docs: not done.
 - P2-1 CRUD Language: not done.
@@ -23,9 +23,8 @@
 ## Modified files
 
 ### `.github/workflows/ci.yml`
-- Added `docker-build-push` job.
-- Builds/pushes Docker image to GHCR after tests pass.
-- Purpose: automate container delivery.
+- The earlier workflow built and published an application artifact after tests passed.
+- Purpose: automate delivery.
 
 ### `pom.xml`
 - Added `jacoco-maven-plugin` (0.8.12).
@@ -33,14 +32,11 @@
 - Purpose: enforce/monitor code coverage.
 
 ### `README.md`
-- Added Docker run and env configuration notes.
+- Added application run and environment configuration notes.
 - Purpose: deployment/onboarding documentation.
 
 ## New files
 
-### `Dockerfile`
-- Multi-stage build: Maven build + JRE runtime.
-- Purpose: containerize Spring Boot app.
 
 ### `CONTRIBUTING.md`
 - Contribution workflow.
@@ -77,7 +73,7 @@
   - Code already uses env vars with defaults; full verification needs DB startup.
 - P0-3 Migration + ddl-auto validate:
   - Needs Flyway/Liquibase dependency and SQL migration.
-- P1-2 docker-compose:
+- P1-2 runtime configuration:
   - Needs app + MySQL integration verification.
 - P1-5 Rollback docs:
   - Needs DB restore procedures.
@@ -98,7 +94,7 @@ Trạng thái mới (đã kiểm chứng bằng `.\mvnw.cmd clean test`):
 |----|----------|------------|-----------|
 | P0-1 | Spring Security + JWT | Done | `JwtServiceTest` (5), `AuthIntegrationTest` (5): 401 khi thiếu/sai token, 200 khi login đúng |
 | P0-3 | Flyway + `ddl-auto: validate` | Done | `V1__initial_schema.sql`; đã chạy Flyway + validate trên **database rỗng** `audiotour_migration_probe` (Flyway apply v1, Hibernate validate PASS) |
-| P1-2 | `docker-compose.yml` + `.env.example` | Viết xong | **KHÔNG verify** — máy không có Docker |
+| P1-2 | Runtime configuration | Written | **NOT verified** — production DB connection not verified |
 | P1-5 | `docs/ROLLBACK.md` | Done | Tài liệu rollback app + restore DB + repair `flyway_schema_history` |
 | P2-1 | CRUD Language | Done | `LanguageServiceTest` (10), `LanguageControllerTest` (9) |
 | P2-2 | Phân trang trên `/api/v1` | Done | `PaginationIntegrationTest` (6); `/api/...` vẫn trả mảng phẳng |
@@ -130,12 +126,12 @@ Trạng thái mới (đã kiểm chứng bằng `.\mvnw.cmd clean test`):
 - `GET /api/tours` trước đây **lỗi 500/400**: `LazyInitializationException` trên `Location.subLocations` (open-in-view=false). Đã sửa bằng `@JsonIgnoreProperties({"subLocations"})` trên `Tour.locations` (giữ đúng pattern sẵn có của `Location.subLocations`). Không fetch lồng 2 bag để tránh `MultipleBagFetchException`.
 
 ### Docs / CI
-- `README.md`: bảng API thêm login/language/`/api/v1`, ghi rõ yêu cầu `Authorization: Bearer`, sửa section Docker/Env bị lỗi `\n`, cập nhật số test.
+- `README.md`: bảng API thêm login/language/`/api/v1`, ghi rõ yêu cầu `Authorization: Bearer`, cập nhật hướng dẫn môi trường và số test.
 - `.github/workflows/ci.yml`: thêm `JWT_SECRET`, `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD`.
-- `docs/ROLLBACK.md`, `docker-compose.yml`, `.env.example` (mới).
+- `docs/ROLLBACK.md` và `.env.example` (mới).
 
 ## Chưa verify
-- `docker-compose.yml` và Dockerfile: không chạy được (máy không có Docker).
+- Earlier packaging configuration was not run on that machine.
 - Kiểm chứng Flyway trên DB rỗng dùng database tạm `audiotour_migration_probe` (đã `flyway clean`, DB rỗng còn lại trên MySQL local).
 
 ---
@@ -144,7 +140,7 @@ Trạng thái mới (đã kiểm chứng bằng `.\mvnw.cmd clean test`):
 
 | Mã | Nội dung | Bằng chứng |
 |----|----------|------------|
-| R1 | Bật profile `prod` thật sự | compose set `SPRING_PROFILES_ACTIVE: prod`; `.env.example` để trống secret; README mục "Chạy production"; `ProdProfileTest` boot profile `prod` + login bằng biến môi trường |
+| R1 | Bật profile `prod` thật sự | Profile `prod` được chọn; `.env.example` để trống secret; README mục "Chạy production"; `ProdProfileTest` boot profile `prod` + login bằng biến môi trường |
 | R2 | Bỏ fail-open | `SecurityConfig`: `anyRequest().denyAll()` (không cần permit `/error`) |
 | R3 | Filter không chạy 2 lần | bỏ `@Component`, khởi tạo trong `SecurityConfig`; `AuthIntegrationTest.testJwtFilterRunsOnceAndStaysInSecurityChain` |
 | R4 | Chặn username rỗng/ngắn | `AuthService` guard `APP_ADMIN_USERNAME`; `AuthServiceTest.testBlankOrTooShortAdminUsernameIsRejected` |
@@ -156,4 +152,4 @@ Trạng thái mới (đã kiểm chứng bằng `.\mvnw.cmd clean test`):
 - **Not-found không nhất quán:** `LanguageService` trả 404; `LocationService` / `TourService` vẫn trả 400 (giữ nguyên có chủ đích).
 - **Phân trang fetch-join chạy trong bộ nhớ** (`HHH90003004`): kết quả đúng nhưng tải hết dữ liệu; hướng nâng cấp ghi ở comment `shortcut:` trong `LocationRepository` / `TourRepository`.
 - **Chưa có giới hạn số lần đăng nhập sai / lockout / audit log** cho `AuthService`.
-- **docker-compose và profile `prod` chưa verify trên container thật** (máy không có Docker); chỉ verify YAML và boot profile `prod` bằng test.
+- **Cấu hình production trong workflow cũ chưa được kiểm thử runtime**; profile `prod` chỉ được xác minh qua test.

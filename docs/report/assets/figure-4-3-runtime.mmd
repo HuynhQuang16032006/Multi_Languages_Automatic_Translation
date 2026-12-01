@@ -1,0 +1,6 @@
+flowchart LR
+  browser["Browser\n/next React + /api"] -->|Configured HTTP :8080| app["Spring Boot executable JAR"]
+  app -->|Configured JDBC| db[("Local MySQL")]
+  app -->|Configured file access| audio[("uploads/audio")]
+  status["Runtime not verified\n01/12/2026 health request: HTTP 000"]
+  app -.-> status

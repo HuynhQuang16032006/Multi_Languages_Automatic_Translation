@@ -1,0 +1,2 @@
+﻿JAR local smoke. Loopback port 18089; datasource audiotour_test; user audiotour_test. Filtered startup log.
+2026-12-01 19:10:30 INFO  v.e.s.audiotour.AudiotourApplication - Started AudiotourApplication in 6.007 seconds (process running for 6.45)

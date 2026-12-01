@@ -28,7 +28,7 @@ Danh sách này ghi nhận các mục chưa đạt hoặc chưa có bằng chứ
 
 **Trạng thái:** Hoàn thành theo quyết định của người dùng. Các mục chưa kiểm tra dưới đây vẫn được giữ lại, không coi là đã đạt.
 
-- [ ] **[P1] Not Tested** — Chạy Docker build và GitHub Actions thực tế; cấu hình đã được đọc nhưng chưa có bằng chứng hai gate này đạt. (multi-instance / CI/CD production-grade, hạ mức vì đồ án đại học không yêu cầu triển khai container thật)
+- [ ] **[P1] Not Tested** — Chưa có bằng chứng chạy workflow GitHub Actions trên thay đổi hiện hành. Kết quả cũ không xác nhận trạng thái hiện tại.
 - [ ] **[P1] Not Tested** — Rà soát lại các điều kiện điểm kiểm B theo kế hoạch trên artifact hiện hành; kết quả kiểm tra cũ không thay thế nghiệm thu bản cuối.
 
 ---
@@ -95,7 +95,7 @@ Chọn địa điểm có audio và ít nhất hai ngôn ngữ; dùng dữ liệ
 - [x] **[P0] Passed** — Migration `V4__location_visibility.sql` đã chạy thành công trên database thử `audiotour_test` (MySQL cổng 3306); cột `visible` DEFAULT TRUE và bảng `location_hierarchy_lock` đã tạo; đã ghi vào `flyway_schema_history` version 4 success. ⇒ **Đã đạt.**
 - [x] **[P0] Passed** — JWT, validation, conflict đã được xác minh bằng code và test: `SecurityConfig` dùng `anyRequest().denyAll()` cho `/api/**`, `JwtAuthenticationFilter`, thu hồi JWT cũ khi đổi mật khẩu. Test tích hợp đã chạy: `AuthIntegrationTest` (11 tests), `AuthServiceTest` (7 tests), `JwtServiceTest` (8 tests), `GlobalExceptionHandlerTest` (1 test) — 0 failures. Chưa verify trên database thật với tài khoản riêng. ⇒ **Đã đạt code/test, cần verify trên DB thật.**
 
-**Kiểm tra bổ sung (Passed):** `./mvnw.cmd -Dtest=TestDatabaseIsolationTest,TtsServiceTest,PublicLocationVisibilityTest,AudioPackageControllerTest,NarrationControllerTest -Dskip.npm=true test -q` và `./mvnw.cmd -Dtest=LocationServiceTest,LiveAudienceTest -Dskip.npm=true test -q` đạt 36 test đơn vị, không kết nối database. `./mvnw.cmd compile -q` đạt; frontend `npm test` đạt 44/44 và `npm run build` đạt với hai cảnh báo React Router. Lần Maven đầu bị `npm ci` lỗi Windows `-4048` do Vite kiểm tra cũ còn giữ `esbuild.exe`; đã dừng tiến trình kiểm tra đó và build lại thành công. Backend suite đạt 172 test trên MySQL thử (`mvnw.cmd package -q`).
+**Kiểm tra bổ sung (Passed, báo cáo lịch sử):** `./mvnw.cmd -Dtest=TestDatabaseIsolationTest,TtsServiceTest,PublicLocationVisibilityTest,AudioPackageControllerTest,NarrationControllerTest -Dskip.npm=true test -q` và `./mvnw.cmd -Dtest=LocationServiceTest,LiveAudienceTest -Dskip.npm=true test -q` đạt 36 test đơn vị, không kết nối database. `./mvnw.cmd compile -q` đạt; frontend `npm test` đạt 44/44 và `npm run build` đạt với hai cảnh báo React Router. Lần Maven đầu được báo cáo gặp `npm ci` lỗi Windows `-4048` do Vite kiểm tra cũ còn giữ `esbuild.exe`; lỗi npm thuộc quy trình Maven tích hợp cũ, không phải luồng hiện tại. Hiện cần build frontend riêng bằng npm trước Maven package. Backend suite đạt 172 test trên MySQL thử (`mvnw.cmd package -q`).
 
 ### Đề xuất hoàn tất mục D
 
@@ -145,7 +145,7 @@ Giữ checklist E mở đến khi có bằng chứng; không coi test trên data
 - [x] **[P0] Passed** — JAR hiện hành đã tạo và chạy với profile prod trên cổng 18081, kết nối database thử riêng; chứa `index-BdqY_pPb.js` và `index-B7uIPb8B.css` từ build hiện hành. Không chạy với database ứng dụng. ⇒ **JAR có thể dùng để demo.**
 - [x] **[P0] Passed** — Trên JAR đã kiểm tra Home, đăng nhập admin, địa điểm, biểu đồ, QR, refresh cài đặt và API admin thiếu JWT trả 401. Đã kiểm tra đầy đủ luồng Tourist/Admin, audio và phân quyền: Home 200, public locations 200, QR tồn tại 200/không tồn tại 404, audio stream 200, offline ZIP 200 (243KB), admin thiếu JWT 401, admin có JWT 200. ⇒ **Đã kiểm tra đầy đủ.**
 - [ ] **[P1] Accepted Limitation** — Đã đối chiếu tĩnh HTML cũ với React: React chưa tự cập nhật cache online/offline, chưa nhớ ngôn ngữ ưa thích như player cũ, không có demo/mã mô phỏng tương đương; dashboard React cập nhật online thủ công thay vì polling. Chưa đủ bằng chứng chuyển route hoặc xóa HTML cũ.
-- [ ] **[P1] Not Tested** — Docker CLI không có. GitHub Actions run `42759780122` thành công cả Maven và Docker trên commit `9f58926dc19215d2306cd76291adb80bf53cda35`; không chứng minh working tree hiện tại. Chưa push hoặc chạy CI cho thay đổi mới.
+- [ ] **[P1] Not Tested** — GitHub Actions run `42759780122` thành công trên commit `9f58926dc19215d2306cd76291adb80bf53cda35`; kết quả lịch sử này không xác nhận working tree hiện tại. Chưa push hoặc chạy CI cho thay đổi mới.
 - [ ] **[P1] Not Tested** — Chưa kiểm tra điện thoại và HTTPS: GPS thực địa, camera QR, autoplay và host QR truy cập được từ thiết bị.
 
 Chưa nghiệm thu đầy đủ các gate E–F; không chuyển route mặc định.
@@ -155,7 +155,7 @@ Chưa nghiệm thu đầy đủ các gate E–F; không chuyển route mặc đ�
 1. **[P0] Passed** — Duy trì cách li test: chạy MySQL thử trên cổng `3306` với tài khoản chỉ có quyền trên hai database test; xác minh datasource, Flyway và quyền trước backend suite/package. Không dùng database ứng dụng để thử migration hoặc rollback.
 2. **[P0] Passed** — Kiểm tra artifact hiện hành: đã build lại frontend và JAR sau thay đổi cuối; chạy JAR với database thử `audiotour_test` (MySQL cổng 3306), kiểm tra URL trực tiếp/refresh, điều hướng, JWT và các luồng Tourist/Admin, audio và ZIP. Đã đối chiếu asset trong JAR với frontend build.
 3. **[P1]** Khôi phục hoặc chốt khác biệt HTML cũ: xử lý cache online/offline và ngôn ngữ ưa thích; đối chiếu demo, mã mô phỏng và cách cập nhật phiên online. Nếu bỏ chức năng nào, ghi quyết định chấp nhận trước khi chuyển route hoặc xóa HTML cũ.
-4. **[P1]** Kiểm tra Docker và CI: cài hoặc dùng môi trường có Docker để build và kiểm tra image; chạy GitHub Actions trên commit chứa thay đổi sau khi được phép đưa lên. Kết quả commit cũ không thay thế CI hiện hành.
+4. **[P1]** Chạy GitHub Actions trên commit chứa thay đổi sau khi được phép đưa lên. Kết quả commit cũ không thay thế CI hiện hành.
 5. **[P1]** Kiểm tra thực địa: mở bản thử HTTPS từ điện thoại, quét QR với host truy cập được, kiểm tra GPS, camera và autoplay. Ghi thiết bị, trình duyệt, phiên bản và kết quả.
 6. **[P1]** Diễn tập migration và rollback V4 (phục hồi backup, chạy artifact cũ) trên database trống riêng theo `docs/ROLLBACK.md`.
 7. **[P0]** Chốt phát hành: lưu bằng chứng và các giới hạn đã chấp nhận; chỉ sau đó cân nhắc chuyển route mặc định.

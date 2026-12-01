@@ -99,7 +99,7 @@ Khi thầy hỏi: *"Khang làm phần nào trong đồ án này?"*, Khang trả 
 | **Tầng 1: Presentation (Controller)** | 1. `LanguageController.java`<br>2. `NarrationController.java`<br>3. `AdminNarrationController.java` | - Nhận HTTP Request lấy danh sách ngôn ngữ (`GET /api/languages`), thêm ngôn ngữ tự động dịch (`POST /api/languages/{code}/translate`).<br>- CRUD bài thuyết minh cho từng địa điểm (`/api/admin/locations/{locationId}/narrations`) và kích hoạt sinh file MP3 (`POST /api/narrations/{id}/audio`). |
 | **Tầng 2: Business Logic (Service)** | 1. `LanguageService.java`<br>2. `AdminNarrationService.java`<br>3. `LanguageOnboardingService.java`<br>4. `TranslationService.java`<br>5. `TtsService.java` | - `AdminNarrationService`: Kiểm tra địa điểm/ngôn ngữ tồn tại, chặn tạo trùng bài thuyết minh (`409 Conflict`), khi sửa văn bản thì giữ nguyên `audioUrl` cũ.<br>- `LanguageOnboardingService`: Lấy bản gốc Tiếng Việt (`vi`) $\rightarrow$ gọi `TranslationService` (DeepL API) dịch sang ngôn ngữ mới $\rightarrow$ lưu DB trong 1 Transaction $\rightarrow$ gọi `TtsService` (ElevenLabs API) tạo file `.mp3` vào `uploads/audio/`. |
 | **Tầng 3: Data Access (Repository & Flyway)** | 1. `LanguageRepository.java`<br>2. `NarrationRepository.java`<br>3. `db/migration/V1` $\rightarrow$ `V5` | - Giao tiếp MySQL qua `JpaRepository` (`findByCode`, `findByLocationIdAndLanguageCode`, `existsByLanguageId`).<br>- Quản lý 5 phiên bản Flyway (`V1` tạo 4 bảng gốc, `V2` bảng tải offline, `V3` bảng admin, `V4` cờ ẩn/hiện POI, `V5` ràng buộc `UNIQUE(location_id, language_id)`). |
-| **Kiểm thử & CI/CD** | 1. `Architecture3TierTest.java`<br>2. `AdminNarrationServiceTest.java`<br>3. `.github/workflows/ci.yml` | - `Architecture3TierTest`: Dùng Reflection kiểm tra mọi Controller chỉ gọi Service, không được inject trực tiếp Repository.<br>- `ci.yml`: Tự động dựng MySQL 8.0, chạy toàn bộ 195+ bài test và build/push Docker image lên `ghcr.io`. |
+| **Kiểm thử & CI/CD** | 1. `Architecture3TierTest.java`<br>2. `AdminNarrationServiceTest.java`<br>3. `.github/workflows/ci.yml` | - `Architecture3TierTest`: Dùng Reflection kiểm tra Controller chỉ gọi Service, không inject Repository.<br>- `ci.yml`: Tự động khởi chạy MySQL dùng riêng cho kiểm thử, chạy backend test và lưu JAR artifact. |
 
 ---
 
@@ -111,7 +111,7 @@ Khi thầy bảo: *"Em mở commit của em trên GitHub lên thầy xem"*, Khan
 2. **Commit `a915905` (`test(narration): bo sung unit test AdminNarrationServiceTest cho tang Service 3-tier`):**
    - **Giải thích:** *"Ở commit này em viết bộ Unit Test bằng JUnit 5 và Mockito cho `AdminNarrationService`, kiểm tra 6 trường hợp: liệt kê thành công, báo lỗi `404 NotFoundException` khi sai địa điểm, tạo mới thành công, chặn lỗi `409 ConflictException` khi trùng ngôn ngữ, giữ nguyên file âm thanh khi sửa chữ, và xóa thuyết minh."*
 3. **Commit `cfab97d` (`docs(cicd): dac ta Flyway migration V1-V5 va duong ong CI/CD GitHub Actions`):**
-   - **Giải thích:** *"Ở commit này em tổng hợp đặc tả 5 bản Flyway Migration `V1`–`V5` và sơ đồ đường ống CI/CD GitHub Actions tự động test trên MySQL 8.0 và đẩy Docker image lên GitHub Container Registry."*
+   - **Giải thích:** *"Ở commit này em tổng hợp đặc tả 5 bản Flyway Migration `V1`–`V5` và workflow GitHub Actions tự động test trên MySQL 8.0, sau đó lưu artifact JAR."*
 
 ---
 
@@ -135,6 +135,4 @@ Khi thầy bảo: *"Em mở commit của em trên GitHub lên thầy xem"*, Khan
   - **💡 Trả lời:** *"Dạ để bảo vệ toàn vẹn dữ liệu ở tầng Nghiệp vụ (Service). Nếu ngôn ngữ đó đang có các bài thuyết minh tham chiếu tới mà xóa đi sẽ gây lỗi khóa ngoại SQL (`Foreign Key Constraint`). Do đó tầng Service kiểm tra trước và ném ra `ConflictException` trả về mã HTTP `409 Conflict` với thông báo tiếng Việt rõ ràng cho Admin."*
 
 * **❓ Câu hỏi 4: Quy trình CI/CD trong `.github/workflows/ci.yml` hoạt động như thế nào?**
-  - **💡 Trả lời:** *"Dạ mỗi khi tụi em `git push` hoặc tạo Pull Request lên nhánh `main`, GitHub Actions tự động chạy 2 Job:*
-    - ***Job 1 (CI – `build-and-test`):** Dựng 1 container **MySQL 8.0** thật ở cổng `33316`, cài JDK 21 và Node 24, chạy 53 bài test Frontend, tạo database test cách ly `audiotour_test`, rồi chạy `./mvnw clean verify` để Flyway chạy đủ 5 file migration `V1`–`V5` và chạy hơn 195 bài test Backend. Cuối cùng xuất ra file `.jar`.*
-    - ***Job 2 (CD – `docker-build-push`):** Chỉ chạy khi Job 1 xanh 100%. Nó tự động build Docker image theo `Dockerfile` và push lên **GitHub Container Registry (`ghcr.io`)** sẵn sàng để triển khai."*
+  - **💡 Trả lời:** *"Dạ GitHub Actions chạy workflow kiểm thử frontend và backend. Job `build-and-test` khởi chạy MySQL dùng riêng cho kiểm thử, cài JDK 21 và Node 24, chạy frontend test, tạo database test cách ly `audiotour_test` và chạy `./mvnw clean verify` để Flyway chạy đủ 5 file migration `V1`–`V5` cùng backend test. Workflow đóng gói và lưu file JAR làm GitHub artifact."*

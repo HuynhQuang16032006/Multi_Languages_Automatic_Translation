@@ -9,7 +9,7 @@
 * **Danh sách 3 thành viên nhóm:**
   1. **Huỳnh Quang (`HuynhQuang16032006` / `HuynhQuang1603`)** – Nhóm trưởng: Phụ trách Phân hệ **Streaming Audio & Đóng gói Offline ZIP + Giám sát Thời gian thực (LiveAudience & Analytics BI) + Đặc tả Hệ thống (PID, PRD, Use Cases, DFD)**.
   2. **Nguyễn Hoàng Huy (`Huyyy23`)** – Thành viên 2: Phụ trách Phân hệ **Quản lý Địa điểm POI (Phân cấp Cha–Con, Khóa đồng bộ, Ẩn/Hiện, QR Code) + Bảo mật Quản trị (JWT Stateless, BCrypt, Chống Brute-Force) + Giao diện tích hợp**.
-  3. **Mai Phúc Khang (`WhaleeYHN`)** – Thành viên 3: Phụ trách Phân hệ **Đa Ngôn Ngữ & Thuyết minh AI (CRUD Ngôn ngữ/Thuyết minh, Dịch máy DeepL, Giọng đọc AI ElevenLabs TTS) + CSDL Flyway Migration (`V1`–`V5`) + CI/CD GitHub Actions & Docker**.
+  3. **Mai Phúc Khang (`WhaleeYHN`)** – Thành viên 3: Phụ trách Phân hệ **Đa Ngôn Ngữ & Thuyết minh AI (CRUD Ngôn ngữ/Thuyết minh, Dịch máy DeepL, Giọng đọc AI ElevenLabs TTS) + CSDL Flyway Migration (`V1`–`V5`) + CI/CD GitHub Actions**.
 
 ---
 
@@ -138,7 +138,7 @@ flowchart LR
 ---
 
 ### 👤 THÀNH VIÊN 3: MAI PHÚC KHANG (`WhaleeYHN`)
-**Phụ trách:** *Phân hệ Đa Ngôn Ngữ & Thuyết minh AI (CRUD Ngôn ngữ/Thuyết minh, Dịch máy tự động DeepL `TranslationService`, Tổng hợp Giọng đọc AI ElevenLabs `TtsService`) + CSDL Flyway Migration (`V1`–`V5`) + Đường ống CI/CD GitHub Actions (`.github/workflows/ci.yml`) & Docker.*
+**Phụ trách:** *Phân hệ Đa Ngôn Ngữ & Thuyết minh AI (CRUD Ngôn ngữ/Thuyết minh, Dịch máy tự động DeepL `TranslationService`, Tổng hợp Giọng đọc AI ElevenLabs `TtsService`) + CSDL Flyway Migration (`V1`–`V5`) + Đường ống CI/CD GitHub Actions (`.github/workflows/ci.yml`).*
 
 #### A. Luồng Code 3 Lớp cần mở khi giải trình
 1. **Luồng Thêm Ngôn Ngữ Mới bằng Dịch Máy (DeepL) + Tự động Sinh Giọng đọc AI (TTS):**
@@ -163,17 +163,14 @@ flowchart LR
        - `V4__location_visibility.sql`: Cột `visible` ẩn/hiện POI và bảng khóa `location_hierarchy_lock`.
        - `V5__narration_location_language_unique.sql`: Ràng buộc `UNIQUE (location_id, language_id)` đảm bảo mỗi địa điểm chỉ có duy nhất 1 bài thuyết minh cho mỗi ngôn ngữ.
 
-2. **Đường ống CI/CD Tự động hóa (`.github/workflows/ci.yml` & `Dockerfile`):**
-   - File [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) gồm 2 Job nối tiếp nhau:
-     - **Job 1 – Continuous Integration (`build-and-test`, dòng `10–76`):**
-       1. Khởi tạo container dịch vụ **MySQL 8.0** thật trên cổng `33316` kèm `healthcheck`.
+2. **Đường ống CI/CD tự động hóa (`.github/workflows/ci.yml`):**
+   - File [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) chạy các job kiểm thử và tạo JAR artifact:
+     - **Job – Continuous Integration (`build-and-test`):**
+       1. Khởi chạy MySQL 8.0 dùng riêng cho kiểm thử trên cổng `33316`.
        2. Cài đặt **JDK 21 (Temurin)** và **Node.js 24**.
-       3. Chạy kiểm thử Frontend (`npm ci && npm test` – 53 unit tests).
-       4. Tạo 2 database test cách ly (`audiotour_test` và `audiotour_prod_profile_test`) với user riêng.
-       5. Chạy `./mvnw clean verify` thực thi toàn bộ **189 bài test Backend** (Unit Test + MockMvc Test + Integration Test trên MySQL thật) và đóng gói file JAR artifact.
-     - **Job 2 – Continuous Delivery (`docker-build-push`, dòng `78–108`):**
-       - Chỉ chạy khi Job 1 (`needs: build-and-test`) vượt qua 100% trên sự kiện `push`.
-       - Tự động build Docker Image đa tầng (`Dockerfile`) và đẩy (push) lên **GitHub Container Registry (`ghcr.io`)**.
+       3. Chạy các bước frontend riêng (`npm ci`, `npm test`, `npm run build`) trước khi Maven.
+       4. Tạo hai database test cách ly (`audiotour_test` và `audiotour_prod_profile_test`) với user riêng.
+       5. Chạy `./mvnw clean verify`, đóng gói file JAR và lưu artifact.
 
 #### B. Câu hỏi Vấn đáp dành cho Mai Phúc Khang
 * **Câu 1: Tại sao nhóm dùng Flyway Migration với `ddl-auto: validate` mà không để `ddl-auto: update` của Hibernate?**
@@ -209,4 +206,4 @@ flowchart LR
    - Mở **Tab 3**: Cho thầy thấy con số **Đang truy cập thời gian thực (Active Visitors)** và bảng **Máy đang nghe trực tiếp** tự động nhảy ngay khi Tab 2 đang phát âm thanh, cùng biểu đồ Top POI & Heatmap.
    - Demo đăng nhập JWT, tạo/ẩn hiện địa điểm cha–con và tạo mã QR.
 4. **Phần 4 – Demo Đa Ngôn Ngữ AI TTS, CSDL Flyway & CI/CD GitHub Actions – *Mai Phúc Khang* (2 phút):**
-   - Trình bày tính năng thêm ngôn ngữ mới tự động dịch + sinh TTS, mở MySQL/Flyway `V1`–`V5` và mở **Tab 4 (GitHub Actions)** chỉ vào workflow `Backend 3-Tier CI/CD Pipeline` tự động chạy 189 bài test + build Docker image.
+- Trình bày tính năng thêm ngôn ngữ mới tự động dịch + sinh TTS, mở MySQL/Flyway `V1`–`V5` và mở **Tab 4 (GitHub Actions)** cho workflow `Backend 3-Tier CI/CD Pipeline`, workflow chạy test và lưu JAR artifact.

@@ -20,7 +20,7 @@ npm test
 npm run build
 ```
 
-Test frontend kiểm tra API client và quy tắc ảnh bằng dữ liệu kiểm soát trong test, không phải tích hợp database. Production build ra `dist/`. Chạy `./mvnw package` (Windows: `.\mvnw.cmd package`) từ root: Maven tải Node 24.12.0, chạy `npm ci`, `npm run build`, xóa asset `/next` đã copy trước đó rồi đóng gói frontend mới vào JAR. Không cần build frontend thủ công trước Maven; lỗi npm/Vite làm Maven thất bại. Trên Windows, dừng Vite dev server trước `mvnw package` vì `npm ci` không thể ghi đè file Rollup đang được Vite mở. Dừng JAR đang chạy từ `target/` trước khi đóng gói lại cùng đường dẫn. CI và Docker dùng cùng quy trình Maven. Spring Boot phục vụ `/next/`, `/next/explore`, `/next/places/{id}`; API admin vẫn yêu cầu JWT.
+Test frontend kiểm tra API client và quy tắc ảnh bằng dữ liệu kiểm soát trong test, không phải tích hợp database. Production build ra `dist/`. Trước khi chạy `./mvnw package` (Windows: `.\mvnw.cmd package`) từ root, trong `frontend/` chạy `npm ci`, `npm test` và `npm run build`. CI cũng chạy các bước npm riêng trước Maven. Maven không cài Node/npm hay build Vite; chỉ chép `frontend/dist` vào JAR. Vì vậy hãy build frontend lại sau các thay đổi giao diện, trước khi đóng gói. Trên Windows, dừng Vite dev server trước `npm ci` vì lệnh này ghi lại `node_modules`; dừng JAR đang chạy từ `target/` trước khi đóng gói lại cùng đường dẫn. Spring Boot phục vụ `/next/`, `/next/explore`, `/next/places/{id}`; API admin vẫn yêu cầu JWT.
 
 ## Điểm dừng hiện tại
 
@@ -28,7 +28,7 @@ Test frontend kiểm tra API client và quy tắc ảnh bằng dữ liệu kiể
 - Sau khi MySQL chạy: `mvnw package` đạt, 142 test backend đạt. Test routing đã thất bại với 401 trước thay đổi, sau đó đạt và xác nhận dashboard API vẫn trả 401 khi thiếu token. Kiểm tra JAR có HTML/CSS/JS tại `BOOT-INF/classes/static/next`.
 - Spring Boot tại cổng 8080 trả 200 cho route Explore và API trả 6 POI thật. Chrome ở 375px/1440px đã tải Home và Explore, không tràn ngang. Search trả trạng thái rỗng, sort A–Z và card mở đúng ID; refresh route Explore/chi tiết chạy trong JAR ở cổng 8081. Ảnh trong dữ liệu hiện có có ảnh không khớp tên địa điểm; chưa nghiệm thu hình ảnh.
 - Sau thay đổi Maven, `mvnw package` đạt 142 test (0 lỗi/skip) và JAR chỉ chứa asset JS/CSS mới trong `BOOT-INF/classes/static/next`, kể cả khi chạy `package` nhiều lần không `clean`. Chrome trên JAR xác nhận Home/Explore 375px/1440px không tràn ngang, Back/Forward, Tab vào skip link rồi qua header, search/select/card và Enter mở đúng card; focus vòng 3px trên skip link và ô tìm kiếm. Sau đổi route, main nhận focus; khi nhập search, ô nhập giữ focus. Không có lỗi console/network khi ảnh chưa xác minh được thay bằng placeholder. Đã xem ảnh chụp bốn trang sau chỉnh thẩm mỹ: card dùng họa tiết trung tính và nhãn ảnh chưa xác minh thay vì lặp lại tên POI; chữ nav/địa chỉ lớn hơn. Nguồn ảnh Unsplash trong API có 1 URL trả 404 gây `ERR_BLOCKED_BY_ORB`; 5 URL trả JPEG nhưng chưa xác minh đúng địa điểm và quyền dùng. UI `/next` không hiển thị nhóm URL này; không sửa dữ liệu gốc.
-- Đã đọc cấu hình GitHub Actions: job `build-and-test` cài Node, chạy test frontend, `./mvnw clean verify` chạy build frontend và backend; job Docker phụ thuộc job này và chỉ chạy khi push. Chưa chạy workflow trên GitHub hoặc Docker build (máy không có lệnh `docker`), nên chưa xác nhận chúng đạt. Chưa kiểm tra GPS/camera trên thiết bị và audit accessibility đầy đủ. Nearby, Map, geofence, Player React và Admin chưa triển khai. HTML cũ chưa bị sửa hoặc xóa.
+- Đã đọc cấu hình GitHub Actions: job `build-and-test` cài Node, chạy test frontend và `./mvnw clean verify` để build frontend/backend. Workflow lưu JAR làm artifact. Chưa chạy workflow trên GitHub. Chưa kiểm tra GPS/camera trên thiết bị hoặc audit accessibility đầy đủ. Nearby, Map, geofence, Player React và Admin chưa triển khai. HTML cũ chưa bị sửa hoặc xóa.
 
 ## Giai đoạn C, lát cắt Nearby (đang triển khai)
 
@@ -42,7 +42,7 @@ Test frontend cho khoảng cách, tọa độ không hợp lệ, số lượng P
 
 Chi tiết có danh sách ngôn ngữ từ `/api/languages`; khi chọn ngôn ngữ khác, giao diện đọc lại văn bản từ API và truyền `lang` sang trình phát HTML cũ. Thiếu bản dịch hiển thị trạng thái thiếu thuyết minh thay vì thay bằng văn bản minh họa. Link bản đồ dẫn sang `index.html?venue=<id>`; HTML cũ có thể tự xin GPS khi vào bằng liên kết venue trên kết nối an toàn. Chưa chuyển hành vi GPS này sang React. Test frontend 15/15 và Vite build đạt; còn hai warning `use client` của React Router. Cần xác minh nhánh cấp quyền GPS và luồng chọn ngôn ngữ trên thiết bị trước khi nghiệm thu C3.
 
-Sau lượt sửa C3: `mvnw.cmd package -q` đạt 142/142 test; JAR chứa đúng asset mới. Mở trực tiếp `/next/places/4` trên JAR cổng 8081: tải API địa điểm, khu vực con, ngôn ngữ và văn bản (đều HTTP 200), không có cảnh báo/lỗi console. `mvnw.cmd compile -q` đạt. Chưa chạy Docker hoặc GitHub Actions.
+- Chưa kiểm tra GitHub Actions. 
 
 ## C4–C7: đang triển khai, chưa nghiệm thu
 

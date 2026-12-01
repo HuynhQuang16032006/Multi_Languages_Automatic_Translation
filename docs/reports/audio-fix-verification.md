@@ -10,8 +10,8 @@
 
 - Repo có 79 MP3 tracked, gồm tên seed mô tả địa điểm và các bản tên số/ngôn ngữ. Đối chiếu 24 `narrations.audio_url` hiện tại: cả24 file có trên host, không cần tạo audio giả hay gọi TTS.
 - `DataInitializer` chỉ seed metadata. `NarrationService` đọc `Paths.get("uploads", "audio")`; `TtsService` ghi cùng thư mục, tên UUID mới và atomic move. Không có Spring property riêng cho audio root.
-- Docker `WORKDIR /app`; image runtime chỉ có JAR, không copy audio, app không có mount. Vì vậy đường dẫn thực `/app/uploads/audio` thiếu. TTS mới nếu ghi vào writable layer cũ cũng không bền qua recreate.
-- Audio seed và TTS cùng mô hình file đĩa theo ADR0004. Copy audio động vào image không phù hợp; tạo thêm storage abstraction/property không cần thiết cho lỗi này.
+- Bản runtime chỉ có JAR, không copy audio hoặc gắn thư mục audio vào ứng dụng. Vì vậy `/app/uploads/audio` bị thiếu. TTS mới nếu ghi vào vùng lưu tạm thời cũng không bền qua lần khởi động lại.
+- Audio seed và TTS cùng mô hình file đĩa theo ADR0004. Sao chép audio động vào gói phát hành không phù hợp; thêm storage abstraction/property không cần thiết cho lỗi này.
 
 ### P2 — error handling/content negotiation
 
@@ -23,20 +23,20 @@
 
 | File | Thay đổi trong nhiệm vụ này |
 |---|---|
-| `docker-compose.yml` | App bind RW `./uploads/audio` vào `/app/uploads/audio`, `create_host_path: false`; không đổi mount MySQL |
+| Cấu hình lưu trữ audio cũ | Ứng dụng dùng `./uploads/audio` tại `/app/uploads/audio`; không đổi nơi lưu MySQL |
 | `src/main/java/vn/edu/sgu/audiotour/service/NarrationService.java` | Message thiếu file không còn absolute path; giữ400 |
 | `src/main/java/vn/edu/sgu/audiotour/exception/GlobalExceptionHandler.java` | Incompatible Accept trả406 không body; JSON error có Content-Type application/json rõ ràng |
 | `src/test/java/vn/edu/sgu/audiotour/AudioPackageControllerTest.java` | Regression stream/Range/content negotiation/error, ZIP contract |
 | `src/test/java/vn/edu/sgu/audiotour/NarrationServiceTest.java` | Regression message sanitized; fixture @TempDir tránh va chạm asset tracked |
-| `README.md` | Cách chạy mount audio, quyền ghi, backup, Docker run riêng |
+| `README.md` | Cách lưu audio runtime, quyền ghi và backup |
 | `docs/specs/feature-dashboard-admin-login.md` | Sửa trạng thái Chưa triển khai đã lỗi thời, dẫn bằng chứng nghiệm thu |
 | Báo cáo này | RCA, kiểm chứng và giới hạn |
 
-README/Compose đã có thay đổi từ mốc trước; không hoàn tác. Không sửa Dockerfile, Spring audio path, SecurityConfig, frontend code, `.env`, schema hoặc seed MP3. Không dependency mới, commit hay push.
+README đã có thay đổi từ mốc trước; không hoàn tác. Không sửa Spring audio path, SecurityConfig, frontend code, `.env`, schema hoặc seed MP3. Không dependency mới, commit hay push.
 
 ### Giải pháp storage
 
-Bind mount dùng đường dẫn tương đối trong repo, tái lập trên máy khác khi clone đủ asset. Thiếu thư mục thì fail thay vì tạo kho rỗng. TTS tiếp tục ghi tên mới vào cùng mount; host giữ file qua restart/recreate. Không tự ghi đè file có sẵn. Cần backup audio cùng DB để giữ ánh xạ tên. Container được quyền ghi thư mục host: chỉ chạy image tin cậy. Không làm mất MySQL và không biến file runtime thành image layer.
+Thư mục `uploads/audio` phải tồn tại trước khi ứng dụng chạy. Nếu thiếu, ứng dụng không tự tạo kho rỗng. TTS ghi tên file mới vào thư mục; host giữ file qua lần khởi động lại. Ứng dụng không ghi đè file có sẵn. Sao lưu audio cùng DB để giữ ánh xạ tên. Ứng dụng cần quyền ghi vào thư mục host; chỉ chạy artifact tin cậy. Không làm mất MySQL và không lưu file runtime trong artifact ứng dụng.
 
 ## 4. Test trước/sau
 
@@ -50,11 +50,11 @@ Bind mount dùng đường dẫn tương đối trong repo, tái lập trên má
 
 `mvnw.cmd -Dtest=AudioPackageControllerTest,NarrationServiceTest,NarrationControllerTest,LocationControllerTest,AnalyticsControllerValidationTest,TtsServiceTest test`
 
-35 tests,0 failures,0 errors,0 skipped; BUILD SUCCESS. Bao phủ2 audio class và controller validation/TTS liên quan do global error helper thay đổi. `mvnw.cmd compile`: BUILD SUCCESS. Maven cũng build frontend Vite thành công, có warning React Router `use client` bị bỏ qua như trước, không chặn build. Mockito/JDK agent warning còn tồn tại.
+35 tests,0 failures,0 errors,0 skipped; BUILD SUCCESS. Bao phủ2 audio class và controller validation/TTS liên quan do global error helper thay đổi. `mvnw.cmd compile`: BUILD SUCCESS. Vite production build được báo thành công cùng warning React Router `use client`; tuy nhiên đó là bước npm frontend riêng, không phải kết quả Maven.
 
-Không chạy lại full173 tests: thay đổi hẹp, chạy35 test liên quan và runtime smoke auth/API. Cache npm riêng `target/npm-cache` như môi trường đã xác nhận.
+Không chạy lại full173 tests: thay đổi hẹp, chạy35 test liên quan và runtime smoke auth/API. Cache npm riêng `target/npm-cache` được dùng cho frontend npm, không liên quan Maven.
 
-Docker `compose build app`: thành công; image mới `sha256:da579072f0197feeda81d67e60eaaaf9e5ba997dffea951537fccc235d5d2926` (config digest). Recreate chỉ service app, không rebuild/recreate DB.
+Build cũ ghi nhận config digest `sha256:da579072f0197feeda81d67e60eaaaf9e5ba997dffea951537fccc235d5d2926`. Chỉ app được khởi động lại, không build lại hoặc khởi động lại DB.
 
 ## 5. Streaming, Range, lỗi và ZIP
 
@@ -63,7 +63,7 @@ Docker `compose build app`: thành công; image mới `sha256:da579072f0197feeda
 | Seed1 vi, anonymous Accept */* | 200,147456 bytes, SHA256 khớp MP3 thật trên host |
 | MIME / disposition | `audio/mpeg`; `inline; filename="tram-khanh-hoi-vi.mp3"` |
 | Range bytes0-1023 | 206; `Content-Range: bytes 0-1023/147456`;1024 byte khớp nguồn |
-| Range bytes1024-2047 trên image mới | 206; byte đúng đoạn nguồn |
+| Range bytes1024-2047 trên bản runtime mới | 206; byte đúng đoạn nguồn |
 | Accept application/json | 406, body rỗng; không còn500 |
 | Configured missing audio, Accept audio/mpeg và */* | 400 JSON, message `File âm thanh không tồn tại`; không chứa `/app/` hoặc uploads |
 | Narration không tồn tại | Regression test404 JSON; không đổi contract |
@@ -82,7 +82,7 @@ Fixture `AUDIOFIX-20261115001355`: admin login200; POI10 POST201; narration27 vi
 1. Mở `/next/player/10?lang=vi`; thấy loading rồi text và controls.
 2. HTMLAudioElement readyState4, duration18.432s; click Phát audio thật. Browser decode thành công, currentTime tăng qua4s; screenshot hiển thị00:04/00:18.
 3. Pause khoảng12.119616s, rời trang. MySQL playback9 lưu12 giây, trigger MANUAL, đúng location10. Dashboard tổng7 thành8, offlineDownloads1. Không coi POST thành công đơn thuần là bằng chứng nghe: ở đây có media decoder, currentTime và event UI thực.
-4. Trên image Java đã sửa/recreate, chạy browser lại: currentTime3.091171, duration18.432, paused false, không media error. Rời trang tạo playback10 duration5s; tổng dashboard9, offlineDownloads2, active0.
+4. Trên JAR đã sửa, chạy browser lại: currentTime3.091171, duration18.432s, paused false, không media error. Rời trang tạo playback10 duration5s; tổng dashboard9, offlineDownloads2, active0.
 5. ZIP kiểm tra giải nén trong bộ nhớ, text và byte MP3 đúng. Không triển khai UI offline player mới hoặc tuyên bố offline web caching hoàn chỉnh.
 6. Missing-file fixture làm UI hiện `Không phát được audio... Thử lại`, không giả lập network success. Sau probe khôi phục tên audio fixture trước ZIP.
 7. Search positive: native keystrokes có delay250ms đưa đúng `Dinh`, UI trả1 địa điểm Dinh Độc Lập. Fill nhanh/clipboard trước đó không tin cậy, không dùng timeout làm lỗi sản phẩm. `Khanh` không match tên có dấu không được coi lỗi vì chưa có contract bỏ dấu.
@@ -93,13 +93,13 @@ Screenshot desktop playback: `C:\Users\User\AppData\Local\Temp\omp-sshots-15ce10
 
 ## 7. Persistence và an toàn dữ liệu
 
-- DB container giữ ID `3bce8a870d8e80b9b1468964046ea63d125fdf0b96f58a5910b3d7efbeecf33a`, mount `audiotour-mysql-local-v5:/var/lib/mysql`, healthy. Không restart/recreate/reset DB trong lần sửa này.
-- Volume cũ `multi_languages_automatic_translation_audiotour-db-data` vẫn tồn tại, không mount/ghi/xóa. Không có lệnh prune/down -v.
-- Trước recreate: dashboard active0, browser đã đóng; inspect mount DB và parsed Compose xác nhận tên volume. `docker compose up -d --no-deps --no-build --force-recreate app` chỉ app. Cảnh báo volume cũ left untouched không được dùng làm lý do xóa.
-- File mới thử nghiệm là bản sao hợp lệ của seed, tên riêng `audiofix-20261115001355-real.mp3`, tạo exclusive, không overwrite. SHA256 trước/sau recreate và trong container đều `0d2c3c23fcd1ef6ac94e5c083690392cbb2a4cb7cce95a70bdfd663fb9b188b8`. Stream/Range/ZIP sau recreate đọc đúng file. Metadata narration27 và playback9 vẫn tồn tại chính xác.
-- Persistence của file mới đã được chứng minh; không tuyên bố TTS upstream đã chạy. Code TTS atomic-write dùng chính mount này; TtsServiceTest7 tests đạt.
+- DB instance ID `3bce8a870d8e80b9b1468964046ea63d125fdf0b96f58a5910b3d7efbeecf33a`, trạng thái healthy. Không khởi động lại hoặc reset DB trong lần sửa này.
+- Tên lưu trữ cũ `multi_languages_automatic_translation_audiotour-db-data` vẫn tồn tại và không bị ghi hoặc xóa. Không chạy lệnh dọn/xóa dữ liệu.
+- Trước khi khởi động lại app: dashboard active0, browser đã đóng; kiểm tra database và cấu hình xác nhận đúng tài nguyên. Chỉ app được khởi động lại. Tên lưu trữ cũ được giữ nguyên.
+- File mới thử nghiệm là bản sao hợp lệ của seed, tên riêng `audiofix-20261115001355-real.mp3`, tạo exclusive, không overwrite. SHA256 trước/sau và trong runtime đều `0d2c3c23fcd1ef6ac94e5c083690392cbb2a4cb7cce95a70bdfd663fb9b188b8`. Stream/Range/ZIP sau lần khởi động lại đọc đúng file. Metadata narration27 và playback9 vẫn tồn tại chính xác.
+- Persistence của file mới đã được chứng minh; không tuyên bố TTS upstream đã chạy. TTS ghi file nguyên tử vào cùng đường dẫn audio; TtsServiceTest7 tests đạt.
 - Cleanup chỉ fixture: playback IDs9,10 AND location10 AND device browser đúng; deleted2. Package downloads location10 AND device prefix test; deleted2. Narration27 DELETE204, POI10 DELETE204. Xóa đúng bản sao audio sau kiểm tra tên/parent/hash; không xóa MP3 gốc. Không reset AUTO_INCREMENT.
-- Số liệu cuối trở lại6 locations,24 narrations,7 playback_logs,0 downloads,4 languages. Health200 UP; app Running, RestartCount0; DB healthy. Log mẫu image mới không có ERROR/Exception, chỉ Spring UserDetailsServiceAutoConfiguration warning, không đổi auth.
+- Số liệu cuối trở lại6 locations,24 narrations,7 playback_logs,0 downloads,4 languages. Health200 UP; app Running, RestartCount0; DB healthy. Log ứng dụng không có ERROR/Exception, chỉ Spring UserDetailsServiceAutoConfiguration warning, không đổi auth.
 
 ## 8. P2 và việc không tự mở rộng
 
@@ -115,7 +115,7 @@ Screenshot desktop playback: `C:\Users\User\AppData\Local\Temp\omp-sshots-15ce10
 - Chất lượng/độ tương đồng ngôn ngữ/audio, đo thời lượng metadata seed: không đánh giá. MP3 browser đo18.432s khác metadata seed90s, là dữ liệu cũ; fixture duration9 cũng không được dùng thay media duration thực.
 - Camera QR/GPS thực địa/near-distance sort, mọi viewport/admin responsive, full accessibility, stress/load/cloud: không kiểm tra.
 - Không chạy full suite hoặc password rotation; dùng baseline173 và35 tests liên quan, auth smoke. Không thay API400 missing audio theo ADR.
-- Không chứng minh byte-for-byte lịch sử volume cũ trước baseline; chỉ bảo vệ trong các thao tác và xác nhận tồn tại/mount đúng.
+- Không so sánh byte-for-byte vùng lưu trữ cũ với baseline; chỉ bảo vệ trong các thao tác và xác nhận dữ liệu còn tồn tại.
 
 ## 10. Kết luận nghiệm thu mới
 

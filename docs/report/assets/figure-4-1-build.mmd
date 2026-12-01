@@ -1,0 +1,11 @@
+flowchart LR
+  source["Java source + React source"] --> frontend["CI frontend step\nnpm ci + npm test + npm run build"]
+  frontend --> dist["frontend/dist\nprebuilt assets"]
+  source --> maven["Maven clean verify\nJava compile + backend tests"]
+  dist --> resources["Maven resource copy\nstatic/next"]
+  maven --> jar["Executable JAR\nAPI + bundled React"]
+  resources --> jar
+  jar --> run["Run with java -jar"]
+  run --> local["Local MySQL + uploads/audio"]
+  note["01/12/2026 rerun: 200 backend tests passed\nMaven packages frontend/dist; it does not run Vite"]
+  maven -.-> note

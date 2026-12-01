@@ -21,7 +21,6 @@ Sinh bằng PowerShell, quét toàn bộ repo. Đã loại: `.git/`, `target/`, 
     settings.json  [     70 B]   3 dòng
 AGENTS.md  [    971 B]   20 dòng
 CONTRIBUTING.md  [    421 B]   18 dòng
-Dockerfile  [    253 B]
 docs/
     agents/
         conventions.md  [    233 B]   10 dòng

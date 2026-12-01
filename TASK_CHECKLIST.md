@@ -46,30 +46,27 @@ Mục tiêu: hoàn thiện Backend Audio Tour đa ngôn ngữ từ ~75–80% lê
 
 ## P1 — DevOps & CI/CD
 
-### P1-1. Viết `Dockerfile` (multi-stage)
-- [x] Stage build: Maven + JDK 21, build JAR.
-- [x] Stage run: JRE slim, copy JAR, entrypoint `java -jar`.
-- Verify: `docker build -t audiotour-backend .` thành công.
+### P1-1. Đóng gói JAR
+- [x] Maven đóng gói ứng dụng Spring Boot thành JAR runnable.
+- Verify: build frontend (`npm ci`, `npm run build` trong `frontend/`) trước `.\mvnw.cmd package`; xác nhận JAR tại `target/audiotour-0.0.1-SNAPSHOT.jar`.
 
-### P1-2. Viết `docker-compose.yml` (app + MySQL)
-- [x] Service `db`: image `mysql:8.0`, env root password, database `audiotour_db`.
-- [x] Service `app`: build từ Dockerfile, phụ thuộc `db`, map cổng 8080.
-- Verify: `docker-compose up --build` chạy cả hai container, gọi `http://localhost:8080/swagger-ui.html` thành công.
-- Ghi chú: file đã viết, có healthcheck + `SPRING_PROFILES_ACTIVE=prod` + biến bắt buộc `${VAR:?}`. CHƯA verify bằng Docker (máy không có Docker).
+### P1-2. Chạy ứng dụng với MySQL
+- [x] Cấu hình MySQL và các biến production bên ngoài kho mã.
+- Verify: chạy JAR với profile `prod`, kiểm tra `/actuator/health`.
 
-### P1-3. CI build & push Docker image
-- [x] Cập nhật `.github/workflows/ci.yml`: thêm job build & push image đến GitHub Container Registry / Docker Hub sau khi test xong.
-- Verify: CI trên GitHub chạy xong, có artifact JAR và Docker image được push.
+### P1-3. CI kiểm thử và lưu JAR
+- [x] Workflow GitHub Actions chạy kiểm thử và lưu JAR vào GitHub Artifacts.
+- Verify: kiểm tra artifact của workflow đã hoàn tất.
 
 ### P1-4. Thêm job deploy staging
-- [ ] Thêm job/staging deploy sau khi package thành công (ví dụ deploy đến server test hoặc Render/Railway/…).
+- [ ] Thêm job staging sau khi package thành công.
 - Verify: có log deploy trong GitHub Actions.
-- Chưa làm: cần hạ tầng deploy thật + secret trên GitHub, không thể hoàn thành trong repo.
+- Chưa làm: cần hạ tầng deploy thật và secret GitHub.
 
-### P1-5. Rollback strategy & tài liệu
-- [x] Ghi tài liệu rollback (cách quay lại phiên bản trước, cách restore DB nếu migration sai).
-- Verify: file docs tồn tại trong repo.
-- Ghi chú: `docs/ROLLBACK.md`.
+### P1-5. Chiến lược rollback và tài liệu
+- [x] Ghi tài liệu quay lại JAR cũ, khôi phục DB và thư mục audio.
+- Verify: xem `docs/ROLLBACK.md`.
+
 
 ---
 
@@ -124,10 +121,10 @@ Mục tiêu: hoàn thiện Backend Audio Tour đa ngôn ngữ từ ~75–80% lê
 ## P4 — Docs & Quy trình nhánh
 
 ### P4-1. Cập nhật `README.md`
-- [x] Hướng dẫn chạy bằng Docker / Docker Compose.
-- [x] Hướng dẫn cấu hình env production (DB secret, JWT secret).
+- [x] Hướng dẫn build và chạy JAR.
+- [x] Hướng dẫn cấu hình biến môi trường production, gồm DB và JWT secret.
 - [x] Hướng dẫn deploy và rollback.
-- Verify: README đọc được, các lệnh chạy được.
+- Verify: README có các bước chạy JAR và rollback.
 
 ### P4-2. Thêm `CONTRIBUTING.md` + Pull Request template
 - [x] Ghi quy trình fork → branch → PR → review → merge.
@@ -220,9 +217,9 @@ Yêu cầu mới (10/2026): cần màn hình dashboard cho người dùng/quản
 | P0-3 | Migration + ddl-auto validate | [x] | Flyway V1 + `validate`; verify trên DB trống |
 | P0-4 | Bean Validation | [x] | done |
 | P0-5 | GlobalExceptionHandler chuẩn | [x] | thêm 401/404/409, không rò SQL |
-| P1-1 | Dockerfile | [x] | written; not verified (no docker) |
-| P1-2 | docker-compose.yml | [x] | written; not verified (no docker) |
-| P1-3 | CI push image | [x] | workflow job added |
+| P1-1 | Đóng gói JAR | [x] | Maven tạo runnable JAR |
+| P1-2 | Chạy ứng dụng với MySQL | [x] | Dùng profile `prod` và biến môi trường |
+| P1-3 | CI test và lưu artifact | [x] | Workflow lưu JAR |
 | P1-4 | Deploy staging | [ ] | cần hạ tầng + secret GitHub, không làm trong repo |
 | P1-5 | Rollback docs | [x] | `docs/ROLLBACK.md` |
 | P2-1 | CRUD Language | [x] | 409 trùng code / 409 đang được dùng / 404 |
@@ -233,7 +230,7 @@ Yêu cầu mới (10/2026): cần màn hình dashboard cho người dùng/quản
 | P3-2 | Actuator | [x] | health public, metrics/info cần token |
 | P3-3 | Structured logging | [x] | logback-spring.xml |
 | P3-4 | Test xanh | [x] | 75 test, 0 fail, 0 error |
-| P4-1 | Cập nhật README | [x] | docker/env/prod/API v1 |
+| P4-1 | Cập nhật README | [x] | Chạy JAR, cấu hình biến môi trường, API v1 |
 | P4-2 | CONTRIBUTING + PR template | [x] | files added |
 | P4-3 | Branching + protect main | [x] | docs/BRANCHING.md |
 | P5-1 | Truy cập ẩn danh, không tài khoản người dùng | [x] | yêu cầu đăng ký 10/2026 đã hủy; chỉ admin env đăng nhập |
@@ -244,6 +241,6 @@ Yêu cầu mới (10/2026): cần màn hình dashboard cho người dùng/quản
 
 **Việc còn lại:** P1-4 deploy staging (cần server/Render/Railway và secret trên GitHub, không thể hoàn thành trong mã nguồn), P6-1 dashboard CMS (yêu cầu mới 10/2026, chưa bắt đầu).
 
-**Đã defer (ghi nhận, chưa sửa):** Location/Tour trả 400 khi không tìm thấy còn Language trả 404; phân trang fetch-join chạy in-memory (HHH90003004, đúng kết quả nhưng chậm khi dữ liệu lớn); login chưa giới hạn số lần thử; docker-compose/profile prod chưa chạy thật vì máy không có Docker.
+**Đã defer (ghi nhận, chưa sửa):** Location/Tour trả 400 khi không tìm thấy còn Language trả 404; phân trang fetch-join chạy in-memory (HHH90003004, đúng kết quả nhưng chậm khi dữ liệu lớn); login chưa giới hạn số lần thử.
 
 **Lệnh verify chính:** `./mvnw clean verify` (Linux/macOS) hoặc `.\mvnw.cmd clean verify` (Windows).

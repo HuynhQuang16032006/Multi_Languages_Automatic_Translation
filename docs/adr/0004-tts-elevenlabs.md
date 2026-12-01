@@ -36,7 +36,7 @@ Phạm vi đã chốt với chủ đồ án: làm TTS trước, dịch máy (MT)
 | J2Team Text to Speech | App desktop đóng gói, không có API; chỉ dùng được bằng tay hoặc scrape web tool giới hạn 200 ký tự/lần. |
 | Endpoint Google Translate TTS không chính thức | Trái ToS, giới hạn 200 ký tự/request, có thể chết giữa buổi demo. |
 | Azure AI Speech F0 | 500.000 ký tự/tháng miễn phí (gấp 40 lần) nhưng yêu cầu thẻ để đăng ký. |
-| `edge-tts` self-host | Miễn phí nhưng phải thêm service Python vào Docker và vẫn là endpoint không chính thức. |
+| `edge-tts` self-host | Miễn phí nhưng cần thêm một dịch vụ Python, đồng thời vẫn dùng endpoint không chính thức. |
 | Sinh audio on-the-fly khi du khách bấm nghe | Request đầu chậm 2–5 giây, phá luật "thiếu MP3 là lỗi" của `FR-PKG-03`, và không dùng được cho gói offline. |
 | TTS phía client (Android TextToSpeech) | Backend không còn gì để chấm, gói ZIP offline mất MP3. |
 | `eleven_multilingual_v2` | Chất lượng cao nhất cho audio dài nhưng **không hỗ trợ tiếng Việt** (29 ngôn ngữ, không có `vi`). |

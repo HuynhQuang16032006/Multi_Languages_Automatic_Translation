@@ -1,0 +1,10 @@
+flowchart LR
+  browser["Browser\nReact static at /next\nAPI requests at /api"]
+  subgraph app["One Spring Boot application"]
+    jar["Executable JAR\nAPI + React assets in static/next"]
+  end
+  db[("Local MySQL\nport 3306")]
+  audio[("Local files\nuploads/audio")]
+  browser -->|HTTP :8080| jar
+  jar -->|JDBC| db
+  jar -->|read and write MP3| audio

@@ -1,0 +1,96 @@
+﻿Command: mvnw.cmd clean verify; isolated test schemas, port 3306. Output filtered to avoid credentials.
+[INFO] --- clean:3.5.0:clean (default-clean) @ audiotour ---
+[INFO] --- jacoco:0.8.12:prepare-agent (default) @ audiotour ---
+[INFO] --- resources:3.5.0:resources (default-resources) @ audiotour ---
+[INFO] --- compiler:3.15.0:compile (default-compile) @ audiotour ---
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ audiotour ---
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ audiotour ---
+[INFO] --- surefire:3.5.6:test (default-test) @ audiotour ---
+[INFO] Running vn.edu.sgu.audiotour.AdminNarrationListIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.490 s -- in vn.edu.sgu.audiotour.AdminNarrationListIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.AdminNarrationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.386 s -- in vn.edu.sgu.audiotour.AdminNarrationServiceTest
+[INFO] Running vn.edu.sgu.audiotour.AdminNarrationWriteIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.205 s -- in vn.edu.sgu.audiotour.AdminNarrationWriteIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.AnalyticsControllerValidationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.271 s -- in vn.edu.sgu.audiotour.AnalyticsControllerValidationTest
+[INFO] Running vn.edu.sgu.audiotour.AnalyticsServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in vn.edu.sgu.audiotour.AnalyticsServiceTest
+[INFO] Running vn.edu.sgu.audiotour.Architecture3TierTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in vn.edu.sgu.audiotour.Architecture3TierTest
+[INFO] Running vn.edu.sgu.audiotour.AudioPackageControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.094 s -- in vn.edu.sgu.audiotour.AudioPackageControllerTest
+[INFO] Running vn.edu.sgu.audiotour.AudiotourApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.916 s -- in vn.edu.sgu.audiotour.AudiotourApplicationTests
+[INFO] Running vn.edu.sgu.audiotour.AuthIntegrationTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.112 s -- in vn.edu.sgu.audiotour.AuthIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.AuthServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.406 s -- in vn.edu.sgu.audiotour.AuthServiceTest
+[INFO] Running vn.edu.sgu.audiotour.config.HttpClientConfigTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.06 s -- in vn.edu.sgu.audiotour.config.HttpClientConfigTest
+[INFO] Running vn.edu.sgu.audiotour.FrontendRoutingTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.769 s -- in vn.edu.sgu.audiotour.FrontendRoutingTest
+[INFO] Running vn.edu.sgu.audiotour.GlobalExceptionHandlerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in vn.edu.sgu.audiotour.GlobalExceptionHandlerTest
+[INFO] Running vn.edu.sgu.audiotour.GuestHomePageTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.308 s -- in vn.edu.sgu.audiotour.GuestHomePageTest
+[INFO] Running vn.edu.sgu.audiotour.JwtServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in vn.edu.sgu.audiotour.JwtServiceTest
+[INFO] Running vn.edu.sgu.audiotour.LanguageControllerTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in vn.edu.sgu.audiotour.LanguageControllerTest
+[INFO] Running vn.edu.sgu.audiotour.LanguageIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.909 s -- in vn.edu.sgu.audiotour.LanguageIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.LanguageOnboardingServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in vn.edu.sgu.audiotour.LanguageOnboardingServiceTest
+[INFO] Running vn.edu.sgu.audiotour.LanguageServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in vn.edu.sgu.audiotour.LanguageServiceTest
+[INFO] Running vn.edu.sgu.audiotour.LiveAudienceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in vn.edu.sgu.audiotour.LiveAudienceTest
+[INFO] Running vn.edu.sgu.audiotour.LocationControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in vn.edu.sgu.audiotour.LocationControllerTest
+[INFO] Running vn.edu.sgu.audiotour.LocationCreateIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.722 s -- in vn.edu.sgu.audiotour.LocationCreateIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.LocationDeleteIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.775 s -- in vn.edu.sgu.audiotour.LocationDeleteIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.LocationHierarchyConcurrencyIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.715 s -- in vn.edu.sgu.audiotour.LocationHierarchyConcurrencyIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.LocationServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in vn.edu.sgu.audiotour.LocationServiceTest
+[INFO] Running vn.edu.sgu.audiotour.LocationUpdateIntegrationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.759 s -- in vn.edu.sgu.audiotour.LocationUpdateIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.LocationVisibilityIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.873 s -- in vn.edu.sgu.audiotour.LocationVisibilityIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.NarrationControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s -- in vn.edu.sgu.audiotour.NarrationControllerTest
+[INFO] Running vn.edu.sgu.audiotour.NarrationServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.042 s -- in vn.edu.sgu.audiotour.NarrationServiceTest
+[INFO] Running vn.edu.sgu.audiotour.PaginationIntegrationTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.958 s -- in vn.edu.sgu.audiotour.PaginationIntegrationTest
+[INFO] Running vn.edu.sgu.audiotour.PlaybackLogRecorderTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in vn.edu.sgu.audiotour.PlaybackLogRecorderTest
+[INFO] Running vn.edu.sgu.audiotour.ProdProfileTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.645 s -- in vn.edu.sgu.audiotour.ProdProfileTest
+[INFO] Running vn.edu.sgu.audiotour.ProductionSecretsTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in vn.edu.sgu.audiotour.ProductionSecretsTest
+[INFO] Running vn.edu.sgu.audiotour.PublicLocationVisibilityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in vn.edu.sgu.audiotour.PublicLocationVisibilityTest
+[INFO] Running vn.edu.sgu.audiotour.PublicReadAccessTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.686 s -- in vn.edu.sgu.audiotour.PublicReadAccessTest
+[INFO] Running vn.edu.sgu.audiotour.SeedDataIntegrityTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.671 s -- in vn.edu.sgu.audiotour.SeedDataIntegrityTest
+[INFO] Running vn.edu.sgu.audiotour.TestDatabaseIsolationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in vn.edu.sgu.audiotour.TestDatabaseIsolationTest
+[INFO] Running vn.edu.sgu.audiotour.TranslationServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in vn.edu.sgu.audiotour.TranslationServiceTest
+[INFO] Running vn.edu.sgu.audiotour.TtsServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in vn.edu.sgu.audiotour.TtsServiceTest
+[INFO] Tests run: 200, Failures: 0, Errors: 0, Skipped: 0
+[INFO] --- jacoco:0.8.12:report (report) @ audiotour ---
+[INFO] Loading execution data file D:\Project\Multi_Languages_Automatic_Translation\target\jacoco.exec
+[INFO] Analyzed bundle '' with 56 classes
+[INFO] --- jar:3.5.1:jar (default-jar) @ audiotour ---
+[INFO] --- spring-boot:4.1.1:repackage (repackage) @ audiotour ---
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:04 min
+[INFO] Finished at: 2026-12-01T19:09:35+07:00
+Exit code: 0

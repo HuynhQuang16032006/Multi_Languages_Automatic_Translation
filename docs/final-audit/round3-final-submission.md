@@ -36,10 +36,10 @@ Vite base `/next/`; Spring `FrontendController` forward route SPA về `/next/in
 ## Verification
 
 - MySQL 8.0 tạm riêng, cổng 33316, hai schema test trống: Flyway V1–V5 thành công, không truy cập DB ứng dụng. `mvnw.cmd package`: **188 tests, 0 failures/errors/skipped, BUILD SUCCESS**. Lần đầu trên DB test cũ có 24 failures (23 do credential fixture và 1 contract root); DB test cũ không bị đổi credential để ép test qua. Lần kế trên DB sạch lỗi assertion URL tuyệt đối, đã sửa rồi chạy thành công.
-- `npm test`: 51/51 pass trước sửa banner/QR venue; Maven package sau sửa đã build Vite thành công, nhưng chưa chạy lại frontend suite sau mọi sửa. Vite có cảnh báo React Router `use client`.
+- `npm test`: 51/51 pass trước sửa banner/QR venue. `mvnw.cmd package` sau sửa: BUILD SUCCESS; đây chỉ là Maven package, không phải frontend build. Frontend test chưa chạy lại sau mọi sửa; Vite build sau sửa cũng chưa được xác nhận. Vite trước đó có cảnh báo React Router `use client`.
 - JAR hiện hành trên `127.0.0.1:18081`, DB tạm 33316: health UP. `/` 302 `/next/explore`; `/next/admin`, `/next/admin/places` 200; `/api/locations/pois` 200, dashboard API anonymous 401; `/admin` 401. Browser mobile 375×812 không tràn, root hiển thị React; `/?venue=1` hiện detail React.
 - Browser trên React: QR seed nhập tay HTTP 200; chọn `en`/`vi` narration HTTP 200, quan sát nội dung tiếng Anh; player vi stream 206, thời lượng 18.432s, tiến độ 6.247s; heartbeat HTTP 200, dashboard có phiên. Admin login 200, tạo POI/narration 201, sửa 200, form required chặn input trống. Không xác minh xóa, logout, payload JOIN/PING/LEAVE, refresh/dedup hoặc camera thật.
-- Trên bản này chưa kiểm tra ZIP từ browser, chưa build Compose image mới. Đường dẫn legacy player HTTP 200 chỉ là bằng chứng bảo tồn, không chứng minh React.
+- Trên bản này chưa kiểm tra ZIP từ browser. Đường dẫn legacy player HTTP 200 chỉ là bằng chứng bảo tồn, không chứng minh React.
 - `graphify update .` thành công, thiếu `tree_sitter_sql` nên SQL không trích vào graph.
 
 ## P0/P1 và phụ thuộc
@@ -50,4 +50,4 @@ Vite base `/next/`; Spring `FrontendController` forward route SPA về `/next/in
 4. `NEEDS_TEACHER_CONFIRMATION`: geofence tự phát hay gợi ý. Camera/GPS thực địa và HTTPS điện thoại `UNVERIFIED_DEVICE`.
 5. Trước V5 trên DB ứng dụng: backup, đối chiếu duplicates và nullability trên bản sao; không tự xóa dữ liệu. Chưa kiểm tra bản sao DB ứng dụng.
 
-Không thay credentials ứng dụng, không xóa volume, không dừng Compose hiện hữu. MySQL tạm và JAR test được dừng sau nghiệm thu; tài khoản/bootstrap chỉ nằm trong DB tạm.
+Không thay credentials ứng dụng, không xóa dữ liệu hoặc dừng ứng dụng hiện có. MySQL tạm và JAR test được dừng sau nghiệm thu; tài khoản/bootstrap chỉ nằm trong DB tạm.

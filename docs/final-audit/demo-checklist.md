@@ -4,10 +4,10 @@ Vòng 2: login, tạo POI/narration, phát audio seed, nhập QR, dashboard và 
 
 ## Chuẩn bị
 
-1. Cài Docker Desktop Linux containers; kiểm tra `docker version`. Vòng 2 daemon hoạt động, Compose hiện hữu healthy.
-2. Clone đủ repository và `uploads/audio/`; không ghi đè `.env` hoặc xóa volume đang có. Nếu chưa có `.env`, sao chép `.env.example` và điền các giá trị bắt buộc. Không đưa secrets vào báo cáo.
-3. Từ thư mục dự án: `docker compose up --build -d`. Kiểm tra `docker compose ps` và `curl.exe --fail http://localhost:8080/actuator/health`. Nếu chưa healthy, xem `docker compose logs app db`. Không chạy `docker compose down -v`.
-4. Mở `http://localhost:8080/next/` và `/next/admin/` trên máy chạy Docker. Compose chỉ bind `127.0.0.1`, điện thoại khác không truy cập được theo cấu hình mặc định; demo qua LAN cần cấu hình mạng và HTTPS phù hợp, không tự phơi dịch vụ.
+1. Khởi động MySQL và xác nhận database cần dùng đã sẵn sàng.
+2. Clone repository cùng thư mục `uploads/audio`. Cấu hình biến môi trường trên máy chạy ứng dụng. Không đưa secret vào báo cáo.
+3. Build frontend riêng (`npm ci`, `npm run build` trong `frontend/`), rồi từ thư mục dự án chạy `.\mvnw.cmd package`; chạy JAR với profile `prod` và kiểm tra `GET /actuator/health` trả HTTP 200.
+4. Mở `http://localhost:8080/next/` và `/next/admin/` trên máy chạy ứng dụng. Demo qua LAN cần mạng và HTTPS phù hợp; không phơi dịch vụ ngoài phạm vi.
 5. Chuẩn bị tài khoản admin đã cấu hình, địa điểm có narration và MP3 thật cho ngôn ngữ muốn demo. Dịch/TTS cần cấu hình nhà cung cấp và chi phí được duyệt; không gọi dịch vụ có phí khi chưa được phép. Không dùng dữ liệu người dùng thật làm fixture.
 
 ## Các bước cần trình diễn và ghi kết quả
@@ -23,4 +23,4 @@ Vòng 2: login, tạo POI/narration, phát audio seed, nhập QR, dashboard và 
 
 ## Bảo vệ dữ liệu
 
-Sao lưu database và `uploads/audio` cùng nhau trước thay đổi. Không xóa volume, không chỉnh secret hay tài khoản hiện hữu để kiểm thử. Dừng bằng `docker compose down` chỉ khi phù hợp với người đang dùng môi trường. Xem `README.md` và `docs/ROLLBACK.md` để biết cấu hình và phục hồi.
+Sao lưu database và `uploads/audio` cùng nhau trước thay đổi. Không xóa dữ liệu hoặc chỉnh secret/tài khoản hiện hữu để kiểm thử. Chỉ dừng ứng dụng nếu phù hợp với người đang dùng môi trường. Xem `README.md` và `docs/ROLLBACK.md` để biết cách cấu hình và phục hồi.

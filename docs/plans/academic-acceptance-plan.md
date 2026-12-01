@@ -11,7 +11,7 @@ Nguồn tham khảo: `docs/plans/audio-tour-open-items.md`, `docs/PRD.md`, `docs
 | Mức | Ý nghĩa | Chặn nghiệm thu? |
 |-----|---------|------------------|
 | **P0** | Bắt buộc: bảo mật cơ bản, tính đúng đắn nghiệp vụ, an toàn database, kiểm thử tích hợp luồng chính, khả năng demo thực tế. | **Có** — phải đạt hoặc Accepted Limitation rõ ràng. |
-| **P1** | Nên hoàn thành: chất lượng tốt hơn, thiết bị thật, responsive, CI/CD, Docker. | Không tự động chặn, trừ rubric môn học yêu cầu. |
+| **P1** | Nên hoàn thành: chất lượng tốt hơn, thiết bị thật, responsive và CI/CD. | Không tự động chặn, trừ rubric môn học yêu cầu. |
 | **P2** | Nâng cao: multi-instance, concurrency chuyên sâu, rollback rehearsal trên database production thật, kiểm thử toàn diện mọi thiết bị, tương thích artifact cũ. | **Không** — không yêu cầu khắc phục P2 trước khi hoàn thành P0. |
 
 ---
@@ -69,7 +69,7 @@ Nguồn tham khảo: `docs/plans/audio-tour-open-items.md`, `docs/PRD.md`, `docs
 
 | # | Tiêu chí gốc | Mức mới | Lý do hạ mức |
 |---|--------------|---------|---------------|
-| Q1 | Docker build và GitHub Actions thực tế có bằng chứng hai gate đạt. | P1 | Máy không có Docker; đồ án đại học không yêu cầu triển khai container thật. Commit CI cũ không thay thế CI hiện hành. |
+| Q1 | Build JAR và GitHub Actions có bằng chứng hai gate đạt. | P1 | Chưa có xác nhận trên môi trường phát hành; commit CI cũ không thay thế CI hiện hành. |
 | Q2 | Multi-instance, rate limit dùng chung, bộ đếm shared. | P2 | Chỉ cần rate limit riêng instance cho demo đồ án. |
 | Q3 | Rollback rehearsal trên database production thật. | P2 | Diễn tập trên bản sao test là đủ cho đồ án. |
 | Q3b | Tương thích artifact cũ và kiểm thử trên mọi thiết bị. | P2 | Không cần trong phạm vi demo đồ án. |
@@ -94,7 +94,7 @@ Nguồn tham khảo: `docs/plans/audio-tour-open-items.md`, `docs/PRD.md`, `docs
 
 6. Diễn tập migration và rollback V4 (phục hồi backup, chạy artifact cũ) trên database trống riêng theo `docs/ROLLBACK.md`.
 7. Kiểm tra thực địa điện thoại/HTTPS: GPS, camera QR, autoplay, host QR truy cập được.
-8. Kiểm tra Docker build và GitHub Actions trên commit chứa thay đổi mới.
+8. Kiểm tra quy trình build JAR và GitHub Actions trên commit chứa thay đổi mới.
 9. Kiểm tra QR bằng điện thoại thực tế (tải PNG, quét mã).
 10. Kiểm tra dịch/TTS với dịch vụ thật, xác nhận chi phí trước khi gọi.
 11. Kiểm tra giao diện admin từng trang: desktop/mobile, focus, bàn phím, screen reader cơ bản, console/network.
@@ -132,7 +132,7 @@ P1/P2 không tự động chặn nghiệm thu, trừ khi được yêu cầu tro
 
 | Tiêu chí gốc | Mức cũ | Mức mới | Lý do |
 |--------------|--------|---------|-------|
-| Docker build + GitHub Actions có bằng chứng | Production-grade | **P1** | Máy không có Docker; đồ án đại học không yêu cầu deploy container thật. |
+| Build JAR + GitHub Actions có bằng chứng | Production-grade | **P1** | Chưa có xác nhận trên môi trường phát hành. |
 | Multi-instance, rate limit shared, bộ đếm dùng chung | Production-grade | **P2** | Chỉ cần rate limit riêng instance cho demo đồ án. |
 | Rollback rehearsal trên database production thật | Production-grade | **P2** | Diễn tập trên bản sao test là đủ cho đồ án. |
 | Tương thích artifact cũ và kiểm thử mọi thiết bị | Production-grade | **P2** | Không cần trong phạm vi demo đồ án. |

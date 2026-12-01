@@ -1,4 +1,4 @@
-# ĐẶC TẢ QUẢN LÝ PHIÊN BẢN CSDL FLYWAY & ĐƯỜNG ỐNG CI/CD (BACKEND 3-TIER)
+# Đặc tả Flyway và CI/CD cho backend 3 lớp
 
 ---
 
@@ -16,24 +16,20 @@ Hệ thống sử dụng **Flyway Migration** kết hợp cấu hình `spring.jp
 
 ---
 
-## ⚙️ 2. ĐƯỜNG ỐNG TỰ ĐỘNG HÓA CI/CD (`.github/workflows/ci.yml`)
+## ⚙️ 2. CI build và kiểm thử (`.github/workflows/ci.yml`)
 
-Quy trình CI/CD trên **GitHub Actions** được tự động kích hoạt trên mỗi sự kiện `push` hoặc `pull_request` vào nhánh `main`:
+GitHub Actions chạy workflow khi có `push` hoặc `pull_request` vào nhánh `main`.
 
 ```mermaid
 flowchart LR
-    A["Git Push / PR<br/>(main)"] --> B["Job 1: CI Build & Verify<br/>(Ubuntu + JDK 21 + Node 24)"]
-    B --> C["MySQL 8.0 Service Container<br/>(Port 33316 + Flyway V1-V5)"]
+    A["Git Push / PR<br/>(main)"] --> B["GitHub Actions: Ubuntu + JDK 21 + Node 24"]
+    B --> C["MySQL 8.0 dùng riêng cho kiểm thử<br/>(Port 33316 + Flyway V1-V5)"]
     C --> D["Chạy 53 Frontend Tests<br/>& 195+ Backend JUnit Tests"]
-    D --> E["Đóng gói Artifact<br/>audiotour-backend-jar"]
-    E --> F["Job 2: CD Docker Build & Push<br/>(ghcr.io Container Registry)"]
+    D --> E["Đóng gói và lưu JAR<br/>GitHub Artifacts"]
 ```
 
-1. **Giai đoạn CI (`build-and-test`):**
-   - Khởi chạy dịch vụ **MySQL 8.0** độc lập trên cổng `33316`.
-   - Kiểm thử đơn vị Frontend React (`npm ci && npm test`).
-   - Khởi tạo 2 schema kiểm thử cách ly (`audiotour_test` và `audiotour_prod_profile_test`).
-   - Thực thi `./mvnw clean verify` chạy toàn bộ Unit Test, Controller MockMvc Test, Architecture 3-Tier Test và Database Integration Test.
-2. **Giai đoạn CD (`docker-build-push`):**
-   - Chỉ thực thi khi giai đoạn CI thành công (`needs: build-and-test`).
-   - Sử dụng `docker/build-push-action@v6` để đóng gói ứng dụng theo `Dockerfile` đa tầng (Multi-stage build) và phát hành lên **GitHub Container Registry (`ghcr.io`)**.
+1. Workflow khởi chạy MySQL 8.0 trên cổng `33316`.
+2. Workflow chạy `npm ci`, `npm test` và `npm run build` trong job frontend trước Maven.
+3. Workflow tạo hai schema kiểm thử cách ly: `audiotour_test` và `audiotour_prod_profile_test`.
+4. Workflow chạy `./mvnw clean verify` để thực thi Unit Test, Controller MockMvc Test, Architecture 3-Tier Test và Database Integration Test.
+5. Workflow đóng gói JAR và lưu artifact.
